@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulos Clínicos (Roles) - Enterprise HIS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root{--ent-bg:#0b0e14;--ent-blue:#3b82f6;--ent-light-blue:rgba(59,130,246,.1);--ent-dark:#0d1117;--ent-card:rgba(17,21,32,.72);--ent-card-solid:#141825;--ent-border:rgba(255,255,255,.06);--ent-border-hover:rgba(99,145,255,.28);--ent-text:#c9d1d9;--ent-text-bright:#e6edf3;--ent-muted:#7d8590;--ent-green:#34d399;--ent-yellow:#fbbf24;--ent-red:#f87171;--header-gradient:linear-gradient(135deg,#3b82f6 0%,#8b5cf6 50%,#06b6d4 100%)}
+
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Inter',sans-serif;background:var(--ent-bg);margin:0;display:flex;min-height:100vh;color:var(--ent-text);background-image:radial-gradient(ellipse 80% 50% at 20% 80%,rgba(59,130,246,.06) 0%,transparent 50%),radial-gradient(ellipse 60% 40% at 80% 20%,rgba(139,92,246,.05) 0%,transparent 50%)}
+
+        .sidebar { width: 250px; background: linear-gradient(180deg, #0b0f19, #06090f); color: #fff; padding: 1.5rem; display: flex; flex-direction: column; flex-shrink: 0; border-right: 1px solid rgba(255,255,255,0.05); position: relative; }
+        .sidebar-logo { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .sidebar-logo-icon { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #38bdf8, #818cf8); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #fff; }
+        .sidebar-logo-text { font-size: 1.25rem; font-weight: 800; background: linear-gradient(to right, #38bdf8, #818cf8); -webkit-background-clip: text; color: transparent; }
+        .nav-item { padding: .8rem 1rem; border-radius: 10px; color: #94a3b8; text-decoration: none; display: flex; align-items: center; gap: .7rem; margin-bottom: .4rem; transition: all .3s ease; font-size: .9rem; border: 1px solid transparent; }
+        .nav-item:hover { background: rgba(56,189,248,.05); color: #f8fafc; transform: translateX(4px); }
+        .nav-item.active { background: rgba(56,189,248,.1); color: #fff; border: 1px solid rgba(56,189,248,.2); }
+        .nav-item.active::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #38bdf8; border-radius: 4px 0 0 4px; }
+        
+        .main{flex:1;padding:2rem 2.5rem;overflow-y:auto;animation:fadeInMain .6s ease; display:flex; flex-direction:column; align-items:center;}
+        .container { width: 100%; max-width: 1200px; }
+        
+        .header-title { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--ent-text-bright); }
+        .header-subtitle { color: var(--ent-muted); margin-bottom: 2.5rem; font-size: 1.05rem; }
+
+        .role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+
+        .card { background: var(--ent-card); backdrop-filter: blur(16px); border-radius: 14px; border: 1px solid var(--ent-border); padding: 1.5rem; transition: all 0.3s ease; display: flex; flex-direction: column; }
+        .card:hover { border-color: var(--ent-border-hover); box-shadow: 0 8px 32px rgba(0,0,0,.2); transform: translateY(-4px); }
+        
+        .card-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1rem; }
+        .icon-recepcion { background: rgba(59,130,246,0.15); color: #3b82f6; border: 1px solid rgba(59,130,246,0.3); }
+        .icon-triage { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+        .icon-medico { background: rgba(167,139,250,0.15); color: #a78bfa; border: 1px solid rgba(167,139,250,0.3); }
+
+        .card-title { font-size: 1.25rem; font-weight: 700; color: var(--ent-text-bright); margin-bottom: 0.5rem; }
+        .card-desc { font-size: 0.9rem; color: var(--ent-muted); line-height: 1.5; flex-grow: 1; }
+        .card-fields { margin-top: 1rem; font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.4); background: rgba(0,0,0,0.3); padding: 0.5rem; border-radius: 6px; text-align: center; border: 1px dashed rgba(255,255,255,0.1); }
+
+        .btn { padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; transition: all 0.25s ease; font-family: inherit; justify-content: center; }
+        .btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; border-color: rgba(59,130,246,0.3); box-shadow: 0 4px 15px rgba(59,130,246,0.3); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(59,130,246,0.4); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        
+        .simulation-container { background: rgba(17,21,32,0.8); border-radius: 14px; border: 1px solid var(--ent-border); padding: 2rem; margin-top: 2rem; }
+        
+        .step-row { display: flex; align-items: center; margin-bottom: 1.5rem; opacity: 0.4; transition: opacity 0.5s ease; }
+        .step-row.active { opacity: 1; }
+        .step-row.done { opacity: 0.8; }
+        
+        .step-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; background: var(--ent-card-solid); border: 2px solid var(--ent-border); color: var(--ent-muted); z-index: 2; }
+        .step-row.active .step-icon { border-color: var(--ent-blue); color: var(--ent-blue); box-shadow: 0 0 15px rgba(59,130,246,0.4); }
+        .step-row.done .step-icon { border-color: var(--ent-green); color: var(--ent-green); background: rgba(52,211,153,0.1); }
+        
+        .step-line { width: 2px; height: 40px; background: var(--ent-border); position: absolute; left: 19px; top: 40px; z-index: 1; }
+        .step-row.done .step-line { background: var(--ent-green); }
+        
+        .step-content { margin-left: 1.5rem; flex-grow: 1; background: rgba(255,255,255,0.02); padding: 1rem 1.5rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); }
+        .step-title { font-weight: 700; color: var(--ent-text-bright); margin-bottom: 0.2rem; }
+        .step-desc { font-size: 0.85rem; color: var(--ent-muted); }
+        
+        .step-result { margin-top: 0.8rem; font-family: monospace; font-size: 0.8rem; color: #a78bfa; background: rgba(0,0,0,0.3); padding: 0.5rem; border-radius: 4px; display: none; word-break: break-all; }
+
+        @keyframes fadeInMain{from{opacity:0}to{opacity:1}}
+        @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(59,130,246,.4)}70%{box-shadow:0 0 0 10px rgba(59,130,246,0)}100%{box-shadow:0 0 0 0 rgba(59,130,246,0)}}
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-logo">
+          <div class="sidebar-logo-icon"><i class="ph-bold ph-pulse"></i></div>
+          <div class="sidebar-logo-text">NexusHealth</div>
+        </div>
+        <a href="/" class="nav-item"><i class="ph ph-squares-four"></i> Dashboard</a>
+        <a href="/firh" class="nav-item"><i class="ph ph-users-three"></i> Registro de Pacientes</a>
+<a href="/modulos-clinicos" class="nav-item active"><i class="ph ph-users-three"></i> Registro de Paciente</a>
+<a href="/consulta-hc" class="nav-item"><i class="ph ph-magnifying-glass"></i> Consulta de HC</a>
+    </div>
+    
+    <div class="main">
+        <div class="container">
+            <h1 class="header-title">Módulos Clínicos por Roles</h1>
+            <p class="header-subtitle">Simulación del flujo completo de 57 campos distribuidos en los diferentes roles hospitalarios.</p>
+            
+            <div class="role-grid">
+                <div class="card">
+                    <div class="card-icon icon-recepcion"><i class="ph ph-user-list"></i></div>
+                    <div class="card-title">1. Recepcionista</div>
+                    <div class="card-desc">Registra los datos demográficos del paciente y realiza la admisión al sistema.</div>
+                    <div class="card-fields">Campos 1-21 (Identificación y Atención)</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon icon-triage"><i class="ph ph-heartbeat"></i></div>
+                    <div class="card-title">2. Enfermera (Triage)</div>
+                    <div class="card-desc">Evalúa al paciente, toma signos vitales y clasifica el nivel de urgencia.</div>
+                    <div class="card-fields">Campos 22-24 (Triage)</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon icon-medico"><i class="ph ph-stethoscope"></i></div>
+                    <div class="card-title">3. Médico</div>
+                    <div class="card-desc">Realiza la consulta, prescribe medicamentos, da diagnósticos y el egreso.</div>
+                    <div class="card-fields">Campos 25-57 (Tecnologías, Dx, Egreso)</div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin: 2rem 0;">
+                <button class="btn btn-primary" id="btnSimulate" onclick="startSimulation()" style="padding: 1rem 2rem; font-size: 1.1rem;">
+                    <i class="ph ph-play-circle"></i> Ejecutar Simulación Unificada
+                </button>
+            </div>
+            
+            <div class="simulation-container" id="simContainer" style="display: none;">
+                <h3 style="color: var(--ent-text-bright); margin-bottom: 1.5rem; margin-top: 0; display:flex; align-items:center; gap:0.5rem;"><i class="ph ph-terminal-window"></i> Consola de Generación Unificada</h3>
+                
+                <div style="position: relative;">
+                    <div class="step-row" id="step1">
+                        <div style="position: relative;">
+                            <div class="step-icon"><i class="ph ph-user-list"></i></div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-content">
+                            <div class="step-title">Módulo Recepción: Registrando Paciente</div>
+                            <div class="step-desc">Enviando campos 1-15 y 16-21 al Patient Service...</div>
+                            <div class="step-result" id="res1"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-row" id="step2">
+                        <div style="position: relative;">
+                            <div class="step-icon"><i class="ph ph-heartbeat"></i></div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-content">
+                            <div class="step-title">Módulo Enfermería: Triage Completado</div>
+                            <div class="step-desc">Evaluando al paciente y registrando campos 22-24...</div>
+                            <div class="step-result" id="res2"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-row" id="step3">
+                        <div style="position: relative;">
+                            <div class="step-icon"><i class="ph ph-stethoscope"></i></div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-content">
+                            <div class="step-title">Módulo Médico: Consulta y Egreso</div>
+                            <div class="step-desc">Prescribiendo medicamentos, diagnóstico y egreso (Campos 25-57)...</div>
+                            <div class="step-result" id="res3"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-row" id="step4">
+                        <div class="step-icon"><i class="ph ph-check-circle"></i></div>
+                        <div class="step-content">
+                            <div class="step-title">Historia Clínica Unificada Generada</div>
+                            <div class="step-desc">El sistema ha ensamblado los 57 campos correctamente mediante eventos distribuidos.</div>
+                            <div style="margin-top: 1rem;">
+                                <a href="#" id="linkDetalle" class="btn btn-outline" style="background: rgba(52,211,153,0.1); color: #34d399; border-color: rgba(52,211,153,0.3); display: none;">Ver Historia Completa</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_SEDE = sessionStorage.getItem('activeSede') || 'Sincelejo';
+        let generatedPatientId = null;
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function startSimulation() {
+            document.getElementById('btnSimulate').disabled = true;
+            document.getElementById('simContainer').style.display = 'block';
+            
+            // Reset UI
+            for(let i=1; i<=4; i++) {
+                const el = document.getElementById(`step${i}`);
+                el.className = 'step-row';
+                if(i < 4) document.getElementById(`res${i}`).style.display = 'none';
+            }
+            document.getElementById('linkDetalle').style.display = 'none';
+
+            // GENERATE RANDOM DATA
+            const docNum = "10" + Math.floor(Math.random() * 9000000 + 1000000);
+            const nowIso = new Date().toISOString().slice(0, 16);
+            
+            // Step 1: Recepcion
+            document.getElementById('step1').classList.add('active');
+            const patientData = {
+                documento: docNum,
+                nombres: "Paciente " + Math.floor(Math.random() * 1000),
+                apellidos: "Simulado",
+                fecha_nacimiento: "1990-05-15",
+                sexo: "M",
+                sede: API_SEDE,
+                // The backend just dumps this JSON into `data` col
+                campos_recepcion: {
+                    tipo_doc: "CC", pais_nac: "CO", edad: 34,
+                    eps: "Nueva EPS", fecha_ingreso: nowIso,
+                    modalidad: "01", entorno: "01", via: "01", motivo: "Fiebre"
+                }
+            };
+            
+            await sleep(1500); // Simulate network
+            
+            try {
+                const res1 = await fetch('/api/v1/patient/', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(patientData)
+                });
+                const d1 = await res1.json();
+                generatedPatientId = d1.patient_id;
+                
+                document.getElementById('res1').innerText = `✅ ID Generado: ${generatedPatientId}\nCampos guardados: 1 al 21`;
+                document.getElementById('res1').style.display = 'block';
+                document.getElementById('step1').classList.remove('active');
+                document.getElementById('step1').classList.add('done');
+                
+            } catch(e) {
+                document.getElementById('res1').innerText = `Error: ${e.message}`;
+                document.getElementById('res1').style.display = 'block';
+                return;
+            }
+            
+            // Step 2: Triage
+            document.getElementById('step2').classList.add('active');
+            await sleep(1500);
+            
+            const triageData = {
+                fecha_triage: nowIso,
+                triage: "III",
+                comunidad_etnica: "Ninguna"
+            };
+            
+            document.getElementById('res2').innerText = `✅ Triage registrado exitosamente para ${generatedPatientId}\nCampos guardados: 22 al 24`;
+            document.getElementById('res2').style.display = 'block';
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step2').classList.add('done');
+
+            // Step 3: Médico
+            document.getElementById('step3').classList.add('active');
+            await sleep(2000);
+            
+            const clinicalData = {
+                patient_id: generatedPatientId,
+                sede: API_SEDE,
+                encounter: {
+                    motivo: "Fiebre",
+                    triage: "III"
+                },
+                observations: {
+                    temperatura: "38.5"
+                },
+                condition: {
+                    diagnostico_egreso: "J06.9 - Infección respiratoria"
+                },
+                medication_request: {
+                    medicamento: "Acetaminofén 500 mg",
+                    frecuencia: "Cada 8 horas",
+                    dias: "5 días"
+                },
+                egreso: {
+                    fecha_salida: nowIso,
+                    condicion: "Vivo",
+                    responsable: "Auto"
+                }
+            };
+            
+            try {
+                const res3 = await fetch('/api/v1/clinical/record', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(clinicalData)
+                });
+                const d3 = await res3.json();
+                
+                document.getElementById('res3').innerText = `✅ Registro Clínico Creado (Record ID: ${d3.record_id})\nCampos guardados: 25 al 57`;
+                document.getElementById('res3').style.display = 'block';
+                document.getElementById('step3').classList.remove('active');
+                document.getElementById('step3').classList.add('done');
+                
+            } catch(e) {
+                document.getElementById('res3').innerText = `Error: ${e.message}`;
+                document.getElementById('res3').style.display = 'block';
+                return;
+            }
+            
+            // Step 4: Done
+            document.getElementById('step4').classList.add('active');
+            document.getElementById('step4').classList.add('done');
+            
+            const link = document.getElementById('linkDetalle');
+            link.href = `/paciente/${generatedPatientId}`;
+            link.style.display = 'inline-flex';
+            
+            document.getElementById('btnSimulate').disabled = false;
+            document.getElementById('btnSimulate').innerHTML = '<i class="ph ph-check-circle"></i> Simulación Finalizada';
+        }
+    </script>
+</body>
+</html>

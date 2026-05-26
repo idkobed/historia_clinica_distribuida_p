@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Command Center — HIS Distribuido</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+<style>
+/* ═══════════════════════════════════════════════════════════════════
+   HIS Distribuido — Dark Premium Glassmorphism Theme
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Design Tokens ─────────────────────────────────────────────── */
+:root{
+  --bg:#0b0e14;
+  --bg-surface:#111520;
+  --bg-card:rgba(17,21,32,.72);
+  --bg-card-solid:#141825;
+  --glass-border:rgba(255,255,255,.06);
+  --glass-border-hover:rgba(99,145,255,.28);
+  --blue:#3b82f6;
+  --blue2:#60a5fa;
+  --blue-glow:rgba(59,130,246,.35);
+  --cyan:#22d3ee;
+  --cyan-glow:rgba(34,211,238,.2);
+  --green:#34d399;
+  --green-glow:rgba(52,211,153,.25);
+  --yellow:#fbbf24;
+  --yellow-glow:rgba(251,191,36,.2);
+  --red:#f87171;
+  --red-glow:rgba(248,113,113,.2);
+  --purple:#a78bfa;
+  --purple-glow:rgba(167,139,250,.18);
+  --dark:#f1f5f9;
+  --card:#fff;
+  --border:rgba(255,255,255,.06);
+  --text:#c9d1d9;
+  --text-bright:#e6edf3;
+  --muted:#7d8590;
+  --sidebar-bg:linear-gradient(180deg,#0d1117 0%,#0f1419 100%);
+  --header-gradient:linear-gradient(135deg,#3b82f6 0%,#8b5cf6 50%,#06b6d4 100%);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  display:flex;min-height:100vh;
+  color:var(--text);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% 80%, rgba(59,130,246,.06) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 40% at 80% 20%, rgba(139,92,246,.05) 0%, transparent 50%);
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────────── */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.18)}
+
+/* ── Sidebar ───────────────────────────────────────────────────── */
+.sidebar{
+  width:250px;
+  background:linear-gradient(180deg, #0b0f19, #06090f);
+  color:#fff;padding:1.5rem;
+  display:flex;flex-direction:column;flex-shrink:0;
+  border-right:1px solid rgba(255,255,255,0.05);
+  position:relative;
+}
+.sidebar::after{
+  content:'';position:absolute;top:0;right:0;width:1px;height:100%;
+  background:linear-gradient(180deg,transparent,rgba(56,189,248,.3),transparent);
+}
+.sidebar-logo {
+  display: flex; align-items: center; gap: 0.8rem; margin-bottom: 2.5rem; padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.sidebar-logo-icon {
+  width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #38bdf8, #818cf8);
+  display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #fff;
+  box-shadow: 0 4px 15px rgba(56,189,248,0.4); transition: transform 0.3s ease;
+}
+.sidebar-logo:hover .sidebar-logo-icon { transform: rotate(15deg) scale(1.1); }
+.sidebar-logo-text {
+  font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em;
+  background: linear-gradient(to right, #38bdf8, #818cf8); -webkit-background-clip: text; color: transparent;
+}
+.nav-item{
+  display:flex;align-items:center;gap:.7rem;
+  padding:.8rem 1rem;border-radius:10px;
+  color:#94a3b8;text-decoration:none;
+  font-size:.9rem;font-weight:600;
+  margin-bottom:.4rem;
+  transition:all .3s cubic-bezier(0.4, 0, 0.2, 1);
+  border:1px solid transparent;
+  position:relative;
+  overflow:hidden;
+}
+.nav-item:hover{
+  background:rgba(56,189,248,.05);
+  color:#f8fafc;
+  transform: translateX(4px);
+}
+.nav-item.active{
+  background:rgba(56,189,248,.1);
+  color:#fff;
+  border:1px solid rgba(56,189,248,.2);
+  box-shadow:0 4px 20px rgba(56,189,248,.1);
+}
+.nav-item.active::before {
+  content:''; position:absolute; left:0; top:0; bottom:0; width:4px;
+  background: #38bdf8; border-radius: 4px 0 0 4px;
+}
+.nav-item i { font-size: 1.1rem; transition: transform 0.3s ease; }
+.nav-item:hover i { transform: scale(1.1); color: #38bdf8; }
+.nav-item.active i { color: #38bdf8; }
+
+/* ── Main Container ────────────────────────────────────────────── */
+.main{
+  flex:1;padding:2rem 2.5rem;overflow-y:auto;
+  animation:fadeInMain .6s ease;
+}
+.top-bar{
+  display:flex;justify-content:space-between;align-items:center;margin-bottom:1.8rem;
+}
+.top-bar h1{
+  font-size:1.7rem;font-weight:800;
+  background:var(--header-gradient);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  letter-spacing:-.02em;
+}
+
+/* ── Sede Selector Bar ─────────────────────────────────────────── */
+.sede-bar{
+  background:var(--bg-card);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--glass-border);
+  border-radius:12px;
+  padding:.85rem 1.3rem;
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:1.5rem;
+  animation:fadeInUp .5s ease .1s both;
+}
+.sede-pills{display:flex;gap:.5rem}
+.sede-pill{
+  padding:.4rem 1rem;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:20px;cursor:pointer;
+  font-size:.82rem;font-weight:600;
+  color:var(--muted);
+  background:rgba(255,255,255,.03);
+  transition:all .25s ease;
+}
+.sede-pill:hover{
+  background:rgba(59,130,246,.1);
+  border-color:rgba(59,130,246,.2);
+  color:var(--text-bright);
+}
+.sede-pill.active{
+  background:rgba(59,130,246,.15);
+  border-color:rgba(59,130,246,.35);
+  color:var(--blue2);
+  box-shadow:0 0 12px rgba(59,130,246,.12);
+}
+
+/* ── Alerts ─────────────────────────────────────────────────────── */
+.alert{
+  padding:1rem 1.2rem;border-radius:10px;
+  margin-bottom:1rem;display:none;
+  align-items:center;justify-content:space-between;
+  font-weight:600;font-size:.88rem;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.alert-warn{
+  background:rgba(251,191,36,.08);
+  border:1px solid rgba(251,191,36,.2);
+  color:var(--yellow);
+}
+.alert-err{
+  background:rgba(248,113,113,.08);
+  border:1px solid rgba(248,113,113,.2);
+  color:var(--red);
+}
+
+/* ── KPI Cards ──────────────────────────────────────────────────── */
+.kpi-grid-5{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:1.5rem;
+  animation:fadeInUp .5s ease .15s both;
+}
+.kpi-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;
+  animation:fadeInUp .5s ease .2s both;
+}
+.kpi{
+  background:var(--bg-card);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--glass-border);
+  border-radius:12px;
+  padding:1.2rem;
+  display:flex;align-items:center;gap:.9rem;
+  box-shadow:0 4px 16px rgba(0,0,0,.15);
+  transition:all .3s ease;
+  position:relative;
+  overflow:hidden;
+}
+.kpi::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);
+}
+.kpi:hover{
+  transform:translateY(-3px);
+  box-shadow:0 8px 30px rgba(0,0,0,.25);
+  border-color:var(--glass-border-hover);
+}
+.kpi-icon{
+  width:46px;height:46px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;flex-shrink:0;
+  transition:all .3s ease;
+}
+.kpi-icon.blue{background:rgba(59,130,246,.12);color:var(--blue2);border:1px solid rgba(59,130,246,.15)}
+.kpi-icon.green{background:rgba(52,211,153,.1);color:var(--green);border:1px solid rgba(52,211,153,.15)}
+.kpi-icon.yellow{background:rgba(251,191,36,.1);color:var(--yellow);border:1px solid rgba(251,191,36,.15)}
+.kpi-icon.red{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.15)}
+.kpi-val{font-size:1.9rem;font-weight:800;color:var(--text-bright);line-height:1}
+.kpi-lbl{font-size:.76rem;color:var(--muted);font-weight:500;margin-top:.25rem;letter-spacing:.01em}
+
+/* ── Cards (glass) ──────────────────────────────────────────────── */
+.card{
+  background:var(--bg-card);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--glass-border);
+  border-radius:14px;
+  padding:1.5rem;margin-bottom:1.5rem;
+  box-shadow:0 4px 20px rgba(0,0,0,.12);
+  transition:all .3s ease;
+  position:relative;
+  overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);
+}
+.card:hover{
+  border-color:var(--glass-border-hover);
+  box-shadow:0 8px 32px rgba(0,0,0,.2);
+}
+.card-title{
+  font-size:1rem;font-weight:700;color:var(--text-bright);
+  margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem;
+  padding-bottom:.8rem;border-bottom:1px solid var(--glass-border);
+}
+
+/* ── Architecture Flow (Stepper) ────────────────────────────────── */
+.arch-flow{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:.5rem;padding:.8rem 0;
+  animation:fadeInUp .5s ease .3s both;
+}
+.arch-node{text-align:center;min-width:80px}
+.arch-icon{
+  width:58px;height:58px;
+  background:var(--bg-card-solid);
+  border:1px solid var(--glass-border);
+  border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;margin:0 auto .4rem;
+  box-shadow:0 4px 12px rgba(0,0,0,.2);
+  color:var(--blue2);
+  transition:all .35s ease;
+}
+.arch-icon:hover{
+  border-color:var(--blue);
+  box-shadow:0 0 24px var(--blue-glow);
+  transform:translateY(-2px);
+}
+.arch-lbl{font-size:.78rem;font-weight:600;color:var(--text)}
+.arch-status{font-size:.68rem;font-weight:700;margin-top:.2rem}
+.arch-status.ok{color:var(--green)}
+.arch-status.warn{color:var(--yellow)}
+.arch-status.err{color:var(--red)}
+.arch-arrow{
+  color:rgba(59,130,246,.35);font-size:.8rem;padding:0 .2rem;
+  display:flex;align-items:center;
+  position:relative;
+}
+.arch-arrow::before{
+  content:'';display:block;width:28px;height:2px;
+  background:linear-gradient(90deg,rgba(59,130,246,.1),rgba(59,130,246,.4),rgba(59,130,246,.1));
+  border-radius:1px;
+  animation:pulseArrow 2s ease-in-out infinite;
+}
+
+/* ── Pulse animation for status indicators ──────────────────────── */
+@keyframes statusPulse{
+  0%,100%{opacity:1}
+  50%{opacity:.5}
+}
+.arch-status.ok,.badge.b-ok{
+  animation:statusPulse 2.5s ease-in-out infinite;
+}
+@keyframes pulseArrow{
+  0%,100%{opacity:.4}
+  50%{opacity:1}
+}
+
+/* ── Two-col layout ─────────────────────────────────────────────── */
+.grid-2{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem}
+
+/* ── Tables ─────────────────────────────────────────────────────── */
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th{
+  text-align:left;padding:.7rem .8rem;
+  border-bottom:1px solid rgba(255,255,255,.06);
+  color:var(--muted);font-weight:600;white-space:nowrap;
+  font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;
+}
+td{padding:.7rem .8rem;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(59,130,246,.03)}
+
+/* ── Badges ─────────────────────────────────────────────────────── */
+.badge{
+  padding:.25rem .65rem;border-radius:10px;
+  font-size:.72rem;font-weight:700;
+  letter-spacing:.02em;
+}
+.b-pend{background:rgba(251,191,36,.12);color:var(--yellow);border:1px solid rgba(251,191,36,.2)}
+.b-ok{background:rgba(52,211,153,.1);color:var(--green);border:1px solid rgba(52,211,153,.2)}
+.b-fail{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.2)}
+
+/* ── Buttons ────────────────────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.6rem 1.15rem;border-radius:8px;
+  border:1px solid transparent;
+  font-weight:600;font-size:.86rem;cursor:pointer;
+  font-family:inherit;transition:all .25s ease;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+.btn-primary{
+  background:linear-gradient(135deg,#3b82f6,#2563eb);
+  color:#fff;border-color:rgba(59,130,246,.3);
+}
+.btn-primary:hover{
+  background:linear-gradient(135deg,#60a5fa,#3b82f6);
+  box-shadow:0 0 20px var(--blue-glow);
+}
+.btn-outline{
+  background:rgba(255,255,255,.04);
+  border-color:rgba(255,255,255,.08);
+  color:var(--text);
+}
+.btn-outline:hover{
+  background:rgba(255,255,255,.08);
+  border-color:rgba(255,255,255,.14);
+  color:var(--text-bright);
+}
+.btn-danger{
+  background:rgba(248,113,113,.12);
+  color:var(--red);border-color:rgba(248,113,113,.2);
+}
+.btn-danger:hover{
+  background:rgba(248,113,113,.2);
+  box-shadow:0 0 16px var(--red-glow);
+}
+.btn-success{
+  background:rgba(52,211,153,.12);
+  color:var(--green);border-color:rgba(52,211,153,.2);
+}
+.btn-success:hover{
+  background:rgba(52,211,153,.2);
+  box-shadow:0 0 16px var(--green-glow);
+}
+.btn-sm{padding:.35rem .8rem;font-size:.8rem}
+
+/* ── Sim panel ──────────────────────────────────────────────────── */
+.sim-btns{display:flex;flex-direction:column;gap:.5rem}
+
+/* ── Offline dimmer ─────────────────────────────────────────────── */
+.arch-icon.offline{
+  background:rgba(248,113,113,.08);
+  border-color:rgba(248,113,113,.25);
+  color:var(--red);
+  box-shadow:0 0 20px var(--red-glow);
+}
+
+/* ── Node cards section ("Estado Outbox por Nodo") ──────────────── */
+.grid-3{animation:fadeInUp .5s ease .35s both}
+
+/* ── Animations ─────────────────────────────────────────────────── */
+@keyframes fadeInMain{
+  from{opacity:0} to{opacity:1}
+}
+@keyframes fadeInUp{
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ── Inline-style overrides for dark theme compatibility ─────── */
+/* These override hardcoded light colors in the inline HTML styles */
+h3{color:var(--text-bright) !important}
+h4{color:var(--text-bright) !important}
+
+/* ── Responsive ─────────────────────────────────────────────────── */
+@media(max-width:1200px){
+  .kpi-grid-5{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:900px){
+  .kpi-grid-5{grid-template-columns:repeat(2,1fr)}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .grid-2{grid-template-columns:1fr}
+}
+
+/* ── Inline-style dark-theme overrides ──────────────────────────── */
+/* Override hardcoded inline border/text colors without touching HTML */
+
+/* Node cards: inline border-bottom/border-top that use #e2e8f0 */
+[style*="border-bottom: 1px solid #e2e8f0"],
+[style*="border-bottom:1px solid #e2e8f0"]{
+  border-bottom-color:rgba(255,255,255,.06) !important;
+}
+[style*="border-top: 1px solid #e2e8f0"],
+[style*="border-top:1px solid #e2e8f0"]{
+  border-top-color:rgba(255,255,255,.06) !important;
+}
+
+/* Override inline text colors */
+[style*="color: #64748b"],[style*="color:#64748b"]{
+  color:var(--muted) !important;
+}
+[style*="color: #0f172a"],[style*="color:#0f172a"]{
+  color:var(--text-bright) !important;
+}
+[style*="color: #1e293b"],[style*="color:#1e293b"]{
+  color:var(--text-bright) !important;
+}
+[style*="color:var(--text)"]{
+  color:var(--text) !important;
+}
+
+/* Override inline backgrounds on the special KPI card */
+.kpi[style*="border-color:#93c5fd"]{
+  border-color:rgba(59,130,246,.25) !important;
+  background:rgba(59,130,246,.06) !important;
+}
+.kpi[style*="background:#eff6ff"]{
+  background:rgba(59,130,246,.06) !important;
+}
+
+/* Grafana button override */
+.top-bar a[style*="color:#d97706"]{
+  color:var(--yellow) !important;
+  border-color:rgba(251,191,36,.2) !important;
+  background:rgba(251,191,36,.08) !important;
+}
+
+/* Simulation panel "Restaurar Todo" button inline override */
+.sim-btns .btn[style*="background:#f0fdf4"]{
+  background:rgba(52,211,153,.08) !important;
+  border-color:rgba(52,211,153,.2) !important;
+  color:var(--green) !important;
+}
+
+/* HR in sim panel */
+.sim-btns hr{
+  border-color:rgba(255,255,255,.06) !important;
+}
+
+/* Diagnostic panel text */
+#sys-messages span{
+  color:var(--muted) !important;
+}
+#sys-messages strong{
+  color:var(--text-bright);
+}
+
+/* Error detail in events table */
+.btn[style*="color:#dc2626"]{
+  color:var(--red) !important;
+  border-color:rgba(248,113,113,.2) !important;
+  background:rgba(248,113,113,.06) !important;
+}
+</style>
+</head>
+<body>
+<div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon"><i class="ph-bold ph-pulse"></i></div>
+      <div class="sidebar-logo-text">NexusHealth</div>
+    </div>
+    <a href="/" class="nav-item active"><i class="ph ph-squares-four"></i> Dashboard</a>
+        <a href="/firh" class="nav-item"><i class="ph ph-users-three"></i> Registro de Pacientes</a>
+<a href="/consulta-hc" class="nav-item"><i class="ph ph-magnifying-glass"></i> Consulta de HC</a>
+</div>
+
+<div class="main" style="display: flex; flex-direction: column; align-items: center;">
+  <div style="width: 100%; max-width: 1400px;">
+    <div class="top-bar" style="margin-bottom: 2rem;">
+      <h1 style="margin: 0;">Dashboard de Reportes</h1>
+      <div style="display:flex; gap:1rem; align-items:center;">
+          <a href="http://localhost:9090" target="_blank" class="btn btn-outline" style="color:#e11d48; border-color:#fda4af; background:#fff1f2; text-decoration:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:600; font-size:0.85rem;"><i class="ph ph-activity"></i> Monitoreo: Prometheus</a>
+          <a href="http://localhost:3000" target="_blank" class="btn btn-outline" style="color:#d97706; border-color:#fcd34d; background:#fffbeb; text-decoration:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:600; font-size:0.85rem;"><i class="ph ph-chart-bar"></i> Monitoreo: Grafana</a>
+          <div id="mode-badge" class="badge b-ok" style="font-size:.8rem;padding:.4rem 1rem; border-radius:20px; border: 1px solid rgba(52,211,153,0.2);">● SISTEMA CLÍNICO HÍBRIDO</div>
+      </div>
+    </div>
+
+    <!-- Sede activa -->
+    <div class="sede-bar card" style="display:flex; justify-content: space-between; align-items: center; padding: 1.2rem 2rem; margin-bottom: 2rem;">
+      <div style="display:flex;align-items:center;gap:.8rem;color:var(--text);font-weight:600;font-size:1rem">
+        <i class="ph ph-map-pin" style="font-size: 1.4rem; color: var(--ent-blue);"></i> Nodos activos:
+      </div>
+      <div class="sede-pills" id="globalSedeSelector" style="display:flex; gap: 0.5rem;">
+        <div class="sede-pill" data-sede="Sincelejo">Sincelejo</div>
+        <div class="sede-pill" data-sede="Bogotá">Bogotá</div>
+        <div class="sede-pill" data-sede="Medellín">Medellín</div>
+      </div>
+    </div>
+
+    <!-- Banners -->
+    <div class="alert alert-warn card" id="alert-pending" style="border-color: rgba(251,191,36,0.3); background: rgba(251,191,36,0.05); align-items: center; margin-bottom: 2rem;">
+      <div style="display:flex; align-items:center; gap: 0.8rem; color: var(--ent-yellow);"><i class="ph ph-warning-circle" style="font-size: 1.5rem;"></i> Hay eventos <strong>pendientes</strong> de sincronización.</div>
+      <button class="btn btn-primary btn-sm" onclick="procesarPendientes()">Procesar Eventos Pendientes</button>
+    </div>
+    <div class="alert alert-err card" id="alert-offline" style="border-color: rgba(248,113,113,0.3); background: rgba(248,113,113,0.05); margin-bottom: 2rem;">
+      <div style="display:flex; align-items:center; gap: 0.8rem; color: var(--ent-red);"><i class="ph ph-x-circle" style="font-size: 1.5rem;"></i> <span id="alert-offline-txt">Nodo o servicio desconectado.</span></div>
+    </div>
+
+    <!-- SECCIÓN 1: NODOS LOCALES -->
+    <h3 style="color: var(--ent-text-bright); font-size: 1.1rem; margin-bottom: 1.2rem; display:flex; align-items:center; gap:0.6rem;"><i class="ph ph-buildings" style="color:var(--ent-blue);"></i> Registro en Nodos Locales</h3>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2.5rem;">
+      <div class="kpi card" style="display: flex; align-items: center; gap: 1.5rem; padding: 1.5rem; margin-bottom: 0;">
+        <div class="kpi-icon blue" id="icon-sincelejo" style="font-size: 2rem; background: rgba(59,130,246,0.1); color: var(--ent-blue); width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 12px;"><i class="ph ph-hospital"></i></div>
+        <div style="display: flex; flex-direction: column;">
+          <div class="kpi-val" id="k-sincelejo" style="font-size: 2.2rem; font-weight: 800; line-height: 1; margin-bottom: 0.3rem;">—</div>
+          <div class="kpi-lbl" style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--ent-muted);">Sincelejo</div>
+        </div>
+      </div>
+      <div class="kpi card" style="display: flex; align-items: center; gap: 1.5rem; padding: 1.5rem; margin-bottom: 0;">
+        <div class="kpi-icon blue" id="icon-bogota" style="font-size: 2rem; background: rgba(59,130,246,0.1); color: var(--ent-blue); width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 12px;"><i class="ph ph-hospital"></i></div>
+        <div style="display: flex; flex-direction: column;">
+          <div class="kpi-val" id="k-bogota" style="font-size: 2.2rem; font-weight: 800; line-height: 1; margin-bottom: 0.3rem;">—</div>
+          <div class="kpi-lbl" style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--ent-muted);">Bogotá</div>
+        </div>
+      </div>
+      <div class="kpi card" style="display: flex; align-items: center; gap: 1.5rem; padding: 1.5rem; margin-bottom: 0;">
+        <div class="kpi-icon blue" id="icon-medellin" style="font-size: 2rem; background: rgba(59,130,246,0.1); color: var(--ent-blue); width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 12px;"><i class="ph ph-hospital"></i></div>
+        <div style="display: flex; flex-direction: column;">
+          <div class="kpi-val" id="k-medellin" style="font-size: 2.2rem; font-weight: 800; line-height: 1; margin-bottom: 0.3rem;">—</div>
+          <div class="kpi-lbl" style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--ent-muted);">Medellín</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 2: MIDDLEWARE OUTBOX & SYNC -->
+    <h3 style="color: var(--ent-text-bright); font-size: 1.1rem; margin-bottom: 1.2rem; display:flex; align-items:center; gap:0.6rem;"><i class="ph ph-arrows-left-right" style="color:var(--ent-green);"></i> Sincronización Outbox & Base de Datos</h3>
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2.5rem;">
+      <div class="kpi card" style="display: flex; align-items: center; gap: 1.2rem; padding: 1.5rem; border-left: 3px solid var(--ent-yellow); margin-bottom: 0;">
+        <div class="kpi-icon yellow" style="font-size: 1.8rem; color: var(--ent-yellow); background: rgba(251,191,36,0.1); width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 10px;"><i class="ph ph-hourglass-high"></i></div>
+        <div style="display: flex; flex-direction: column;">
+          <div class="kpi-val" id="k-pend" style="font-size: 1.8rem; font-weight: 800; line-height: 1; margin-bottom: 0.2rem;">0</div>
+          <div class="kpi-lbl" style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--ent-muted);">Pendientes</div>
+        </div>
+      </div>
+      <div class="kpi card" style="display: flex; align-items: center; gap: 1.2rem; padding: 1.5rem; border-left: 3px solid var(--ent-green); margin-bottom: 0;">
+        <div class="kpi-icon green" style="font-size: 1.8rem; color: var(--ent-green); background: rgba(52,211,153,0.1); width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 10px;"><i class="ph ph-check-circle"></i></div>
+        <div style="display: flex; flex-direction: column;">
+          <div class="kpi-val" id="k-proc" style="font-size: 1.8rem; font-weight: 800; line-height: 1; margin-bottom: 0.2rem;">0</div>
+          <div class="kpi-lbl" style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--ent-muted);">Procesados</div>
+        </div>
+      </div>
+      <div class="kpi card" style="display: flex; align-items: center; gap: 1.2rem; padding: 1.5rem; border-left: 3px solid var(--ent-red); margin-bottom: 0;">
+        <div class="kpi-icon red" style="font-size: 1.8rem; color: var(--ent-red); background: rgba(248,113,113,0.1); width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 10px;"><i class="ph ph-x-circle"></i></div>
+        <div style="display: flex; flex-direction: column;">
+          <div class="kpi-val" id="k-fail" style="font-size: 1.8rem; font-weight: 800; line-height: 1; margin-bottom: 0.2rem;">0</div>
+          <div class="kpi-lbl" style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--ent-muted);">Fallidos</div>
+        </div>
+      </div>
+      <div class="kpi card" style="display: flex; align-items: center; gap: 1.2rem; padding: 1.5rem; border-left: 3px solid var(--ent-green); margin-bottom: 0;">
+        <div class="kpi-icon green" style="font-size: 1.8rem; color: var(--ent-green); background: rgba(52,211,153,0.1); width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 10px;"><i class="ph ph-database"></i></div>
+        <div style="display: flex; flex-direction: column;">
+          <div class="kpi-val" id="k-synced-db" style="font-size: 1.8rem; font-weight: 800; line-height: 1; margin-bottom: 0.2rem; color: var(--ent-green);">—</div>
+          <div class="kpi-lbl" title="Pacientes con estado SYNCED en base de datos local" style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--ent-muted);">Synced BD</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 3: CLOUD FHIR -->
+    <h3 style="color: var(--ent-text-bright); font-size: 1.1rem; margin-bottom: 1.2rem; display:flex; align-items:center; gap:0.6rem;"><i class="ph ph-cloud" style="color:#60a5fa;"></i> Interoperabilidad Cloud FHIR</h3>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 3.5rem;">
+      <div class="kpi card" style="display: flex; align-items: center; gap: 1.5rem; padding: 1.8rem 2rem; border-color:rgba(59,130,246,0.3); background: rgba(59,130,246,0.04); margin-bottom: 0;">
+        <div class="kpi-icon blue" style="font-size: 2.5rem; color: #60a5fa; background: rgba(59,130,246,0.1); width: 70px; height: 70px; display: flex; align-items: center; justify-content: center; border-radius: 14px;"><i class="ph ph-globe-hemisphere-west"></i></div>
+        <div style="display: flex; flex-direction: column;">
+          <div class="kpi-val" id="k-cloud-fhir" style="font-size: 2.8rem; font-weight: 800; line-height: 1; margin-bottom: 0.4rem; color: #60a5fa;">—</div>
+          <div class="kpi-lbl" title="Pacientes reales creados en HAPI FHIR" style="font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ent-text-bright);">Pacientes en Cloud FHIR</div>
+        </div>
+      </div>
+      <div class="kpi card" style="display: flex; align-items: center; gap: 1.5rem; padding: 1.8rem 2rem; border-color:rgba(52,211,153,0.3); background: rgba(52,211,153,0.04); margin-bottom: 0;">
+        <div class="kpi-icon green" id="icon-fhir" style="font-size: 2.5rem; color: var(--ent-green); background: rgba(52,211,153,0.1); width: 70px; height: 70px; display: flex; align-items: center; justify-content: center; border-radius: 14px;"><i class="ph ph-plugs-connected"></i></div>
+        <div style="display: flex; flex-direction: column;">
+          <div class="kpi-val" id="k-fhir" style="font-size: 2rem; font-weight: 800; line-height: 1; margin-bottom: 0.4rem; color: var(--ent-green);">Activo</div>
+          <div class="kpi-lbl" style="font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ent-text-bright);">Estado del Servidor</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flujo arquitectura -->
+    <style>
+      .arch-flow-container { padding: 2.5rem; margin-bottom: 2rem; position: relative; overflow: hidden; }
+      .arch-flow-bg-line { 
+        position: absolute; top: 38px; left: 80px; right: 80px; height: 3px; z-index: 0;
+        background: linear-gradient(90deg, rgba(59,130,246,0.05) 0%, rgba(59,130,246,0.6) 50%, rgba(59,130,246,0.05) 100%);
+        background-size: 200% 100%;
+        animation: flow-line 2s linear infinite;
+        border-radius: 2px;
+      }
+      @keyframes flow-line { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+      .arch-node { display: flex; flex-direction: column; align-items: center; width: 140px; z-index: 1; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); cursor: pointer; }
+      .arch-node:hover { transform: translateY(-8px); }
+      .arch-icon {
+        width: 76px; height: 76px; display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(145deg, rgba(30,41,59,1) 0%, rgba(15,23,42,1) 100%);
+        border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; font-size: 2.2rem; margin-bottom: 1rem;
+        box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.05);
+        transition: all 0.3s ease;
+      }
+      .arch-node:hover .arch-icon { border-color: rgba(59,130,246,0.5); box-shadow: 0 10px 25px -5px rgba(59,130,246,0.3), inset 0 2px 4px rgba(255,255,255,0.1); }
+      .arch-arrow { 
+        color: #3b82f6; font-size: 1.2rem; z-index: 1; transform: translateY(-30px);
+        background: var(--bg-card); padding: 0 0.5rem;
+        animation: arrow-bounce 1.5s ease-in-out infinite;
+        text-shadow: 0 0 10px rgba(59,130,246,0.5);
+      }
+      @keyframes arrow-bounce { 0%, 100% { transform: translate(0, -30px); } 50% { transform: translate(6px, -30px); } }
+      .arch-icon.cloud-glow {
+        border-color: rgba(59,130,246,0.6);
+        animation: cloud-pulse 2.5s infinite alternate;
+      }
+      @keyframes cloud-pulse { 0% { box-shadow: 0 0 15px rgba(59,130,246,0.1), inset 0 2px 4px rgba(255,255,255,0.05); } 100% { box-shadow: 0 0 35px rgba(59,130,246,0.5), inset 0 2px 4px rgba(255,255,255,0.15); } }
+    </style>
+    <div class="card arch-flow-container">
+      <h3 style="margin-top: 0; margin-bottom: 2.5rem; color: var(--ent-text-bright); font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem;"><i class="ph ph-git-merge" style="color: var(--ent-blue);"></i> Flujo Transaccional Distribuido</h3>
+      <div class="arch-flow" style="display: flex; justify-content: space-between; align-items: center; position: relative;">
+        <!-- Conector background animado -->
+        <div class="arch-flow-bg-line"></div>
+        
+        <div class="arch-node">
+          <div class="arch-icon" id="arch-sede">📍</div>
+          <div class="arch-lbl" style="font-weight: 600; font-size: 0.9rem; text-align: center; margin-bottom: 0.6rem; color: var(--ent-text-bright);">Sede Activa</div>
+          <div class="arch-status ok badge b-ok" id="arch-st-sede" style="font-size: 0.75rem; padding: 0.3rem 0.8rem; border-radius: 16px; border: 1px solid rgba(52,211,153,0.2); background: rgba(52,211,153,0.1); color: var(--ent-green);">Operativo</div>
+        </div>
+        
+        <div class="arch-arrow">▶</div>
+        
+        <div class="arch-node">
+          <div class="arch-icon" id="arch-pg">🗄️</div>
+          <div class="arch-lbl" style="font-weight: 600; font-size: 0.9rem; text-align: center; margin-bottom: 0.6rem; color: var(--ent-text-bright);">PostgreSQL</div>
+          <div class="arch-status ok badge b-ok" id="arch-st-pg" style="font-size: 0.75rem; padding: 0.3rem 0.8rem; border-radius: 16px; border: 1px solid rgba(52,211,153,0.2); background: rgba(52,211,153,0.1); color: var(--ent-green);">Operativo</div>
+        </div>
+        
+        <div class="arch-arrow">▶</div>
+        
+        <div class="arch-node">
+          <div class="arch-icon" id="arch-outbox">📬</div>
+          <div class="arch-lbl" style="font-weight: 600; font-size: 0.9rem; text-align: center; margin-bottom: 0.6rem; color: var(--ent-text-bright);">Outbox</div>
+          <div class="arch-status ok badge b-ok" id="arch-st-outbox" style="font-size: 0.75rem; padding: 0.3rem 0.8rem; border-radius: 16px; border: 1px solid rgba(52,211,153,0.2); background: rgba(52,211,153,0.1); color: var(--ent-green);">Operativo</div>
+        </div>
+        
+        <div class="arch-arrow">▶</div>
+        
+        <div class="arch-node">
+          <div class="arch-icon" id="arch-rmq">🐇</div>
+          <div class="arch-lbl" style="font-weight: 600; font-size: 0.9rem; text-align: center; margin-bottom: 0.6rem; color: var(--ent-text-bright);">RabbitMQ</div>
+          <div class="arch-status ok badge b-ok" id="arch-st-rmq" style="font-size: 0.75rem; padding: 0.3rem 0.8rem; border-radius: 16px; border: 1px solid rgba(52,211,153,0.2); background: rgba(52,211,153,0.1); color: var(--ent-green);">Operativo</div>
+        </div>
+        
+        <div class="arch-arrow">▶</div>
+        
+        <div class="arch-node">
+          <div class="arch-icon" id="arch-sync">⚙️</div>
+          <div class="arch-lbl" style="font-weight: 600; font-size: 0.9rem; text-align: center; margin-bottom: 0.6rem; color: var(--ent-text-bright);">Sync Service</div>
+          <div class="arch-status ok badge b-ok" id="arch-st-sync" style="font-size: 0.75rem; padding: 0.3rem 0.8rem; border-radius: 16px; border: 1px solid rgba(52,211,153,0.2); background: rgba(52,211,153,0.1); color: var(--ent-green);">Operativo</div>
+        </div>
+        
+        <div class="arch-arrow">▶</div>
+        
+        <div class="arch-node">
+          <div class="arch-icon cloud-glow" id="arch-fhir">☁️</div>
+          <div class="arch-lbl" style="font-weight: 700; font-size: 0.95rem; text-align: center; margin-bottom: 0.6rem; color: #60a5fa; text-shadow: 0 0 10px rgba(96,165,250,0.4);">HAPI FHIR</div>
+          <div class="arch-status ok badge b-ok" id="arch-st-fhir" style="font-size: 0.75rem; padding: 0.3rem 0.8rem; border-radius: 16px; border: 1px solid rgba(59,130,246,0.4); background: rgba(59,130,246,0.15); color: #60a5fa;">Conectado</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 2rem;">
+      <style>
+      /* CSS para rediseño de Nodos Outbox */
+      .node-card-v2 {
+        background: var(--bg-card);
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      }
+      .node-header {
+        padding: 1.2rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #374151;
+        transition: background 0.3s ease;
+      }
+      .node-card-v2:has(.b-ok) .node-header { background: #10b981; }
+      .node-card-v2:has(.b-ok) { box-shadow: 0 8px 24px rgba(16,185,129,0.15); }
+      .node-card-v2:has(.b-ok) .badge { background: rgba(255,255,255,0.25) !important; color: #fff !important; border: none !important; }
+      .node-card-v2:has(.b-pend) .node-header,
+      .node-card-v2:has(.b-warn) .node-header { background: #f59e0b; }
+      .node-card-v2:has(.b-pend),
+      .node-card-v2:has(.b-warn) { box-shadow: 0 8px 24px rgba(245,158,11,0.15); }
+      .node-card-v2:has(.b-pend) .badge,
+      .node-card-v2:has(.b-warn) .badge { background: rgba(255,255,255,0.25) !important; color: #fff !important; border: none !important; }
+      .node-card-v2:has(.b-fail) .node-header { background: #ef4444; }
+      .node-card-v2:has(.b-fail) { box-shadow: 0 8px 24px rgba(239,68,68,0.15); }
+      .node-card-v2:has(.b-fail) .badge { background: rgba(255,255,255,0.25) !important; color: #fff !important; border: none !important; }
+      .node-title { margin: 0; color: #fff; font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 0.6rem; }
+      .node-body { padding: 1.5rem; display: flex; flex-direction: column; flex: 1; }
+      .node-metrics-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+      .node-metric { flex: 1; text-align: center; }
+      .node-metric-divider { width: 1px; height: 36px; background: rgba(255,255,255,0.08); }
+      .node-metric-val { font-size: 2rem; font-weight: 800; line-height: 1.1; margin-bottom: 0.3rem; }
+      .node-metric-lbl { font-size: 0.7rem; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+      .node-footer { border-top: 1px solid rgba(255,255,255,0.06); padding-top: 1rem; margin-top: auto; }
+      .node-footer-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.6rem; }
+      </style>
+
+      <h3 style="margin-bottom: 1.5rem; color: var(--ent-text-bright); font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem;"><i class="ph ph-squares-four" style="color: var(--ent-blue);"></i> Estado Outbox por Nodo</h3>
+      <div class="grid-3" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;">
+        
+        <!-- NODO SINCELEJO -->
+        <div class="node-card-v2" id="card-sincelejo">
+          <div class="node-header">
+            <h4 class="node-title"><i class="ph ph-map-pin"></i> Nodo Sincelejo</h4>
+            <span class="badge b-ok" id="node-st-sincelejo" style="padding: 0.3rem 0.8rem; border-radius: 12px; font-size: 0.75rem;">OK</span>
+          </div>
+          <div class="node-body">
+            <div class="node-metrics-row">
+              <div class="node-metric">
+                <div class="node-metric-val" id="node-pend-sincelejo" style="color: var(--ent-yellow);">0</div>
+                <div class="node-metric-lbl">Pendientes</div>
+              </div>
+              <div class="node-metric-divider"></div>
+              <div class="node-metric">
+                <div class="node-metric-val" id="node-proc-sincelejo" style="color: var(--ent-green);">0</div>
+                <div class="node-metric-lbl">Procesados</div>
+              </div>
+              <div class="node-metric-divider"></div>
+              <div class="node-metric">
+                <div class="node-metric-val" id="node-fail-sincelejo" style="color: var(--ent-red);">0</div>
+                <div class="node-metric-lbl">Fallidos</div>
+              </div>
+            </div>
+            <div class="node-footer">
+              <div class="node-footer-row">
+                <span>Último evento:</span>
+                <span id="node-last-sincelejo" style="color: var(--ent-text-bright); font-family: monospace;">N/A</span>
+              </div>
+              <div class="node-footer-row">
+                <span>Tasa de Sincronización</span>
+                <span style="color: var(--ent-green); font-weight: 600;">100%</span>
+              </div>
+              <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden;">
+                 <div style="width: 100%; height: 100%; background: #10b981; border-radius: 2px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NODO BOGOTA -->
+        <div class="node-card-v2" id="card-bogota">
+          <div class="node-header">
+            <h4 class="node-title"><i class="ph ph-map-pin"></i> Nodo Bogotá</h4>
+            <span class="badge b-ok" id="node-st-bogota" style="padding: 0.3rem 0.8rem; border-radius: 12px; font-size: 0.75rem;">OK</span>
+          </div>
+          <div class="node-body">
+            <div class="node-metrics-row">
+              <div class="node-metric">
+                <div class="node-metric-val" id="node-pend-bogota" style="color: var(--ent-yellow);">0</div>
+                <div class="node-metric-lbl">Pendientes</div>
+              </div>
+              <div class="node-metric-divider"></div>
+              <div class="node-metric">
+                <div class="node-metric-val" id="node-proc-bogota" style="color: var(--ent-green);">0</div>
+                <div class="node-metric-lbl">Procesados</div>
+              </div>
+              <div class="node-metric-divider"></div>
+              <div class="node-metric">
+                <div class="node-metric-val" id="node-fail-bogota" style="color: var(--ent-red);">0</div>
+                <div class="node-metric-lbl">Fallidos</div>
+              </div>
+            </div>
+            <div class="node-footer">
+              <div class="node-footer-row">
+                <span>Último evento:</span>
+                <span id="node-last-bogota" style="color: var(--ent-text-bright); font-family: monospace;">N/A</span>
+              </div>
+              <div class="node-footer-row">
+                <span>Tasa de Sincronización</span>
+                <span style="color: var(--ent-green); font-weight: 600;">100%</span>
+              </div>
+              <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden;">
+                 <div style="width: 100%; height: 100%; background: #10b981; border-radius: 2px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NODO MEDELLIN -->
+        <div class="node-card-v2" id="card-medellin">
+          <div class="node-header">
+            <h4 class="node-title"><i class="ph ph-map-pin"></i> Nodo Medellín</h4>
+            <span class="badge b-ok" id="node-st-medellin" style="padding: 0.3rem 0.8rem; border-radius: 12px; font-size: 0.75rem;">OK</span>
+          </div>
+          <div class="node-body">
+            <div class="node-metrics-row">
+              <div class="node-metric">
+                <div class="node-metric-val" id="node-pend-medellin" style="color: var(--ent-yellow);">0</div>
+                <div class="node-metric-lbl">Pendientes</div>
+              </div>
+              <div class="node-metric-divider"></div>
+              <div class="node-metric">
+                <div class="node-metric-val" id="node-proc-medellin" style="color: var(--ent-green);">0</div>
+                <div class="node-metric-lbl">Procesados</div>
+              </div>
+              <div class="node-metric-divider"></div>
+              <div class="node-metric">
+                <div class="node-metric-val" id="node-fail-medellin" style="color: var(--ent-red);">0</div>
+                <div class="node-metric-lbl">Fallidos</div>
+              </div>
+            </div>
+            <div class="node-footer">
+              <div class="node-footer-row">
+                <span>Último evento:</span>
+                <span id="node-last-medellin" style="color: var(--ent-text-bright); font-family: monospace;">N/A</span>
+              </div>
+              <div class="node-footer-row">
+                <span>Tasa de Sincronización</span>
+                <span style="color: var(--ent-green); font-weight: 600;">100%</span>
+              </div>
+              <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden;">
+                 <div style="width: 100%; height: 100%; background: #10b981; border-radius: 2px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  <!-- Tabla + Panel sim -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">📋 Eventos Outbox Recientes</div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>ID</th><th>Tipo</th><th>Sede</th><th>Estado</th><th>Reintentos</th><th>Creado</th>
+          </tr></thead>
+          <tbody id="tbl-events">
+            <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">Cargando eventos…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom: 1.5rem">
+        <div class="card-title">🧪 Panel de Control y Simulación</div>
+        <p style="font-size:.82rem;color:var(--muted);margin-bottom:1rem">Simula fallos lógicos para demostrar tolerancia distribuida. No detiene contenedores reales.</p>
+        <div class="sim-btns">
+          <button class="btn btn-primary" onclick="procesarPendientes()">🔄 Procesar Eventos Pendientes</button>
+          <hr style="border:0;border-top:1px solid var(--border);margin:.3rem 0">
+          <button class="btn btn-outline" onclick="simCaida('Sincelejo')">💥 Simular caida Sincelejo</button>
+          <button class="btn btn-outline" onclick="simCaida('Bogotá')">💥 Simular caida Bogotá</button>
+          <button class="btn btn-outline" onclick="simCaida('Medellín')">💥 Simular caida Medellín</button>
+          <button class="btn btn-outline" onclick="simCaida('Cloud')">🔥 Simular caida de la nube</button>
+          <button class="btn btn-outline" style="background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.2);color:var(--ent-green)" onclick="simRestaurar()">✅ Restaurar Todo</button>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-title">🖥️ Panel de Diagnóstico y Mensajes</div>
+        <div id="sys-messages" style="font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.6rem;">
+           <div style="display:flex;justify-content:space-between;"><span style="color:var(--ent-muted)">Cloud FHIR:</span> <strong id="diag-cloud">Revisando...</strong></div>
+           <div style="display:flex;justify-content:space-between;"><span style="color:var(--ent-muted)">Sync Service:</span> <strong id="diag-sync">Revisando...</strong></div>
+           <div style="display:flex;justify-content:space-between;"><span style="color:var(--ent-muted)">RabbitMQ:</span> <strong id="diag-rmq">Revisando...</strong></div>
+           <div style="display:flex;justify-content:space-between;"><span style="color:var(--ent-muted)">Eventos Pendientes:</span> <strong id="diag-pend">Revisando...</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div> <!-- Cierra el max-width 1400px -->
+</div> <!-- Cierra el flex-center del .main -->
+
+<script src="/static/js/ui-feedback.js"></script>
+<script src="/static/js/hybrid-status.js"></script>
+<script>
+// ─── Init ────────────────────────────────────────────────────────────────────
+let currentPendingCount = 0;
+
+document.addEventListener('DOMContentLoaded', () => {
+  initSedeSelector('globalSedeSelector');
+  updateDashboard();
+  setInterval(updateDashboard, 6000);
+});
+
+// ─── Dashboard data ──────────────────────────────────────────────────────────
+async function updateDashboard() {
+  const status = getHybridStatus();
+  const offlineNodes = Object.entries(status)
+    .filter(([,v]) => v === 'OFFLINE')
+    .map(([k]) => k);
+
+  // Update architecture nodes visually
+  const sedeKey = { Sincelejo:'Sincelejo', Bogotá:'Bogota', Medellín:'Medellin' };
+  const activeSede = getActiveSede();
+  const activeKey  = sedeKey[activeSede] || activeSede;
+  const sedeOffline = status[activeKey] === 'OFFLINE';
+  const cloudOffline= status['Cloud'] === 'OFFLINE';
+
+  // Sede activa badge
+  document.getElementById('arch-st-sede').textContent = sedeOffline ? 'Offline' : 'Operativo';
+  document.getElementById('arch-st-sede').className = 'arch-status ' + (sedeOffline ? 'err' : 'ok');
+
+  // Cloud badge
+  document.getElementById('arch-st-fhir').textContent = cloudOffline ? 'Offline' : 'Conectado';
+  document.getElementById('arch-st-fhir').className = 'arch-status ' + (cloudOffline ? 'err' : 'ok');
+  document.getElementById('arch-fhir').classList.toggle('offline', cloudOffline);
+  document.getElementById('diag-cloud').innerHTML = cloudOffline ? '<span style="color:#dc2626">Offline</span>' : '<span style="color:#166534">Operativo</span>';
+
+  // Offline alert
+  if (offlineNodes.length > 0) {
+    document.getElementById('alert-offline').style.display = 'flex';
+    document.getElementById('alert-offline-txt').textContent =
+      '⛔ Nodo o servicio desconectado (simulado): ' + offlineNodes.join(', ');
+  } else {
+    document.getElementById('alert-offline').style.display = 'none';
+  }
+
+  // Fetch real dashboard data from Gateway
+  try {
+    const r = await fetch('/api/dashboard/status');
+    if (!r.ok) throw new Error('Gateway API error');
+    const d = await r.json();
+
+    const patients = d.patients || {};
+    document.getElementById('k-sincelejo').textContent = patients['Sincelejo'] ?? '0';
+    document.getElementById('k-bogota').textContent    = patients['Bogotá'] ?? patients['Bogota'] ?? '0';
+    document.getElementById('k-medellin').textContent  = patients['Medellín'] ?? patients['Medellin'] ?? '0';
+    
+    const patients_sync = d.patients_sync || {};
+    const syncedCount = patients_sync['SYNCED'] || patients_sync['SINCRONIZADO'] || 0;
+    document.getElementById('k-synced-db').textContent = syncedCount;
+    document.getElementById('k-cloud-fhir').textContent = d.cloud_fhir_patients ?? '0';
+
+    const pend = d.pending_events || 0;
+    const proc = d.processed_events || 0;
+    
+    currentPendingCount = pend;
+    window.currentPendingByNode = d.pending_by_node || {sincelejo: 0, bogotá: 0, medellín: 0};
+    
+    document.getElementById('k-pend').textContent = pend;
+    document.getElementById('k-proc').textContent = proc;
+    document.getElementById('k-fail').textContent = d.failed_events || 0;
+
+    document.getElementById('diag-pend').textContent = pend;
+    
+    // Update Node Cards
+    ['sincelejo', 'bogotá', 'medellín'].forEach(node => {
+        const idSfx = node.replace('á', 'a').replace('í', 'i');
+        const p_pend = (d.pending_by_node && d.pending_by_node[node]) || 0;
+        const p_proc = (d.processed_by_node && d.processed_by_node[node]) || 0;
+        const p_fail = (d.failed_by_node && d.failed_by_node[node]) || 0;
+        
+        document.getElementById(`node-pend-${idSfx}`).textContent = p_pend;
+        document.getElementById(`node-proc-${idSfx}`).textContent = p_proc;
+        document.getElementById(`node-fail-${idSfx}`).textContent = p_fail;
+        
+        const nodeState = (d.nodes && (d.nodes[node.charAt(0).toUpperCase() + node.slice(1)] || d.nodes[node])) || 'ACTIVO';
+        
+        const badge = document.getElementById(`node-st-${idSfx}`);
+        if (nodeState === 'OFFLINE') {
+            badge.className = 'badge b-fail';
+            badge.textContent = 'Apagado';
+        } else if (p_fail > 0) {
+            badge.className = 'badge b-warn';
+            badge.textContent = 'Con errores';
+            badge.style.background = '#fef08a';
+            badge.style.color = '#854d0e';
+        } else if (p_pend > 0) {
+            badge.className = 'badge b-pend';
+            badge.textContent = 'Pendiente';
+        } else {
+            badge.className = 'badge b-ok';
+            badge.textContent = 'Encendido';
+        }
+    });
+
+    // Pending banner
+    const pendingNodesList = Object.entries(window.currentPendingByNode).filter(([k,v]) => v > 0).map(([k,v]) => k.charAt(0).toUpperCase() + k.slice(1));
+    if (pend > 0 && pendingNodesList.length > 0) {
+        document.getElementById('alert-pending').style.display = 'flex';
+        document.getElementById('alert-pending').innerHTML = `Hay eventos pendientes en: <strong>${pendingNodesList.join(', ')}</strong>`;
+    } else {
+        document.getElementById('alert-pending').style.display = 'none';
+    }
+    
+    document.getElementById('arch-st-outbox').textContent = pend > 0 ? 'Pendiente' : 'Operativo';
+    document.getElementById('arch-st-outbox').className   = 'arch-status ' + (pend > 0 ? 'warn' : 'ok');
+
+    // FHIR status from API
+    const fhirOnline = (d.cloud === 'ACTIVO') && !cloudOffline;
+    document.getElementById('k-fhir').textContent = fhirOnline ? 'Activo' : 'Offline';
+    document.getElementById('icon-fhir').className = 'kpi-icon ' + (fhirOnline ? 'green' : 'red');
+
+    // mode badge
+    document.getElementById('mode-badge').textContent = offlineNodes.length > 0
+      ? '⚠️ FALLO SIMULADO' : '● SISTEMA CLÍNICO HÍBRIDO';
+    document.getElementById('mode-badge').className = 'badge ' + (offlineNodes.length > 0 ? 'b-pend' : 'b-ok');
+
+  } catch(e) {
+    console.warn('Dashboard API unavailable', e.message);
+    document.getElementById('alert-offline').style.display = 'flex';
+    document.getElementById('alert-offline-txt').textContent = 'No se pudo cargar información del backend.';
+  }
+
+  // Load events
+  let syncServiceOk = false;
+  try {
+    const r2 = await fetch('/api/v1/admin/dashboard/recent-events');
+    if (!r2.ok) {
+        throw new Error(`HTTP ${r2.status} - Bad Gateway. Endpoint: /api/v1/admin/dashboard/recent-events`);
+    }
+    const ev = await r2.json();
+    syncServiceOk = true;
+    document.getElementById('diag-sync').innerHTML = '<span style="color:#166534">Operativo</span>';
+    document.getElementById('diag-rmq').innerHTML = '<span style="color:#166534">Operativo</span>';
+    document.getElementById('arch-st-sync').textContent = 'Operativo';
+    document.getElementById('arch-st-sync').className = 'arch-status ok';
+    document.getElementById('arch-st-rmq').textContent = 'Operativo';
+    document.getElementById('arch-st-rmq').className = 'arch-status ok';
+    
+    const events = ev.events || [];
+    
+    // Track last events by node
+    const lastEventByNode = { sincelejo: null, bogota: null, medellin: null };
+    
+    if (events.length === 0) {
+      document.getElementById('tbl-events').innerHTML =
+        '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">No hay eventos registrados todavía</td></tr>';
+      return;
+    }
+    
+    document.getElementById('tbl-events').innerHTML = events.map(e => {
+      const bc = e.status==='processed' ? 'b-ok' : e.status==='pending' ? 'b-pend' : 'b-fail';
+      const sid = (e.event_id||'').split('-')[0] || '—';
+      const ts  = e.created_at ? new Date(e.created_at).toLocaleString('es-CO') : '—';
+      const sede = e.sede || 'Sincelejo';
+      
+      const nodeKey = sede.toLowerCase().replace('á', 'a').replace('í', 'i');
+      if (lastEventByNode[nodeKey] === null) {
+          lastEventByNode[nodeKey] = e.event_type || 'Desconocido';
+      }
+      
+      let errBtn = '';
+      if (e.status === 'failed') {
+          const escErr = (e.last_error || 'Error desconocido')
+              .replace(/"/g, '&quot;')
+              .replace(/'/g, '\\\'')
+              .replace(/\n/g, '\\n')
+              .replace(/\r/g, '\\r');
+          errBtn = `<button class="btn btn-outline" style="padding:0.2rem 0.5rem;font-size:0.75rem;margin-left:0.5rem;color:#dc2626;border-color:#fca5a5;background:#fef2f2;" onclick="window.showErrorModal('${escErr}')"><i class="ph ph-warning-circle"></i> Ver error</button>`;
+      }
+      
+      return `<tr>
+        <td style="font-family:monospace;font-size:.78rem">${sid}…</td>
+        <td style="font-weight:600">${e.event_type||'—'}</td>
+        <td>${sede}</td>
+        <td><span class="badge ${bc}">${e.status}</span>${errBtn}</td>
+        <td style="text-align:center">${e.retry_count??0}</td>
+        <td style="font-size:.78rem">${ts}</td>
+      </tr>`;
+    }).join('');
+    
+    ['sincelejo', 'bogota', 'medellin'].forEach(node => {
+        document.getElementById(`node-last-${node}`).textContent = lastEventByNode[node] || 'N/A';
+    });
+  } catch(e) { 
+    document.getElementById('diag-sync').innerHTML = '<span style="color:#dc2626">Offline / Error</span>';
+    document.getElementById('diag-rmq').innerHTML = '<span style="color:#dc2626">Desconectado</span>';
+    document.getElementById('arch-st-sync').textContent = 'Offline';
+    document.getElementById('arch-st-sync').className = 'arch-status err';
+    document.getElementById('arch-st-rmq').textContent = 'Offline';
+    document.getElementById('arch-st-rmq').className = 'arch-status err';
+    
+    document.getElementById('tbl-events').innerHTML =
+      `<tr><td colspan="6" style="padding:1.5rem">
+        <div style="background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:1rem; border-radius:6px;">
+          <h4 style="margin:0 0 0.5rem 0"><i class="ph ph-warning-circle"></i> Fallo de Comunicación</h4>
+          <p style="margin:0 0 0.5rem 0; font-size:0.85rem">No se pudieron cargar los eventos del Outbox.</p>
+          <ul style="font-size:0.8rem; margin:0; padding-left:1.5rem">
+            <li><strong>Endpoint:</strong> <span style="font-family:monospace">/api/v1/admin/dashboard/recent-events</span></li>
+            <li><strong>Detalle:</strong> ${e.message}</li>
+            <li><strong>Diagnóstico Técnico:</strong> El Sync Service se reinicia constantemente porque RabbitMQ no está levantado en el entorno Docker. RabbitMQ es mandatorio para el flujo de eventos.</li>
+          </ul>
+        </div>
+      </td></tr>`;
+  }
+}
+
+// ─── Procesar pendientes ──────────────────────────────────────────────────────
+function procesarPendientes() {
+  if (currentPendingCount === 0) {
+    showInfoModal({
+        title: 'Sin Eventos Pendientes',
+        message: 'No hay eventos en estado <strong>PENDING</strong> en el Outbox local para sincronizar.',
+        type: 'success',
+        buttonText: 'Aceptar'
+    });
+    return;
+  }
+  
+  if (!isCloudActive()) {
+    showInfoModal({
+      title: 'Cloud Core Offline',
+      message: 'No se puede sincronizar: el Cloud Core / HAPI FHIR está marcado como <strong>Offline</strong>.<br>Restaure el Cloud primero desde el panel de simulación.',
+      type: 'warning',
+      buttonText: 'Entendido',
+    });
+    return;
+  }
+  
+  let detailsHtml = '<ul style="margin-top: 10px; margin-bottom: 10px; padding-left: 20px;">';
+  const nodes = window.currentPendingByNode || {};
+  if (nodes['sincelejo'] > 0) detailsHtml += `<li><strong>${nodes['sincelejo']}</strong> eventos de Sincelejo</li>`;
+  if (nodes['bogotá'] > 0) detailsHtml += `<li><strong>${nodes['bogotá']}</strong> eventos de Bogotá</li>`;
+  if (nodes['medellín'] > 0) detailsHtml += `<li><strong>${nodes['medellín']}</strong> eventos de Medellín</li>`;
+  detailsHtml += '</ul>';
+
+  showConfirmModal({
+    title: 'Procesar Eventos Pendientes',
+    message: `Se procesarán los siguientes eventos pendientes hacia HAPI FHIR Cloud: ${detailsHtml} ¿Deseas continuar?`,
+    type: 'info',
+    confirmText: 'Procesar ahora',
+    onConfirm: async () => {
+      try {
+        const r = await fetch('/api/v1/admin/outbox/process-pending', { method: 'POST' });
+        const d = await r.json();
+        if (d.success) {
+          showToast('✅ Eventos procesados y sincronizados con Cloud Core.', 'success');
+        } else {
+          showToast('⚠️ Hubo un error al procesar eventos: ' + (d.error || 'Desconocido'), 'warning');
+        }
+        updateDashboard();
+      } catch(e) {
+        showToast('Error al procesar eventos: ' + e.message, 'error');
+      }
+    }
+  });
+}
+
+// ─── Simulación ───────────────────────────────────────────────────────────────
+function simCaida(node) {
+  const displayName = node === 'Cloud' ? 'Servidor Cloud (FHIR)' : `Nodo ${node}`;
+  showConfirmModal({
+    title: `Interrumpir conexión con ${displayName}`,
+    message: `¿Estás seguro de que deseas aislar este nodo de la red distribuida?<br><br>El sistema activará el protocolo de tolerancia a fallos. La red seguirá operando de forma autónoma y los nuevos registros médicos se retendrán localmente en las colas (Outbox Pattern) hasta que se restablezca el servicio.<br><br><span style="font-size: 0.85rem; color: #94a3b8;">* Prueba de ingeniería del caos (simulación lógica).</span>`,
+    type: 'error',
+    confirmText: '💥 Desconectar componente',
+    onConfirm: async () => {
+      setNodeOffline(node);
+      showToast(`Nodo ${node} marcado como Offline (simulado).`, 'warning');
+      
+      // Update backend state
+      try {
+        const urlNode = node === 'Cloud' ? '/api/cloud/fail' : `/api/nodes/${node}/fail`;
+        await fetch(urlNode, { method: 'POST' });
+      } catch (e) {}
+
+      updateDashboard();
+    }
+  });
+}
+
+function simRestaurar() {
+  showConfirmModal({
+    title: 'Restaurar todos los nodos',
+    message: 'Simulación visual para sustentación, no detiene contenedores reales.<br><br>¿Desea restaurar el estado de todos los nodos y Cloud a <strong>Activo</strong>?',
+    type: 'success',
+    confirmText: 'Restaurar todo',
+    onConfirm: async () => {
+      restoreAllNodes();
+      showToast('✅ Todos los nodos restaurados a estado Activo.', 'success');
+      
+      // Update backend state
+      try {
+        await fetch('/api/cloud/restore', { method: 'POST' });
+        await fetch('/api/nodes/Sincelejo/restore', { method: 'POST' });
+        await fetch('/api/nodes/Bogotá/restore', { method: 'POST' });
+        await fetch('/api/nodes/Medellín/restore', { method: 'POST' });
+      } catch (e) {}
+
+      updateDashboard();
+    }
+  });
+}
+
+window.showErrorModal = function(errText) {
+    showConfirmModal({
+        title: 'Detalle del Error Técnico',
+        message: `<div style="text-align:left;font-family:monospace;background:#fef2f2;padding:1rem;border-radius:4px;border:1px solid #fecaca;white-space:pre-wrap;font-size:0.85rem;color:#dc2626;max-height:300px;overflow-y:auto;">${errText}</div>`,
+        type: 'error',
+        confirmText: 'Cerrar',
+        onConfirm: () => {}
+    });
+}
+</script>
+</body>
+</html>

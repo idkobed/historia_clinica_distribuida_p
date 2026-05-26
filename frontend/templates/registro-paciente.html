@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro Paciente - Enterprise HIS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root{--ent-bg:#0b0e14;--ent-blue:#3b82f6;--ent-light-blue:rgba(59,130,246,.1);--ent-dark:#0d1117;--ent-card:rgba(17,21,32,.72);--ent-card-solid:#141825;--ent-border:rgba(255,255,255,.06);--ent-border-hover:rgba(99,145,255,.28);--ent-text:#c9d1d9;--ent-text-bright:#e6edf3;--ent-muted:#7d8590;--ent-green:#34d399;--ent-yellow:#fbbf24;--ent-red:#f87171;--header-gradient:linear-gradient(135deg,#3b82f6 0%,#8b5cf6 50%,#06b6d4 100%)}
+
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Inter',sans-serif;background:var(--ent-bg);margin:0;display:flex;min-height:100vh;color:var(--ent-text);background-image:radial-gradient(ellipse 80% 50% at 20% 80%,rgba(59,130,246,.06) 0%,transparent 50%),radial-gradient(ellipse 60% 40% at 80% 20%,rgba(139,92,246,.05) 0%,transparent 50%)}
+
+        ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+
+        .sidebar { width: 250px; background: linear-gradient(180deg, #0b0f19, #06090f); color: #fff; padding: 1.5rem; display: flex; flex-direction: column; flex-shrink: 0; border-right: 1px solid rgba(255,255,255,0.05); position: relative; }
+        .sidebar::after { content: ''; position: absolute; top: 0; right: 0; width: 1px; height: 100%; background: linear-gradient(180deg, transparent, rgba(56,189,248,.3), transparent); }
+        .sidebar-logo { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .sidebar-logo-icon { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #38bdf8, #818cf8); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #fff; box-shadow: 0 4px 15px rgba(56,189,248,0.4); transition: transform 0.3s ease; }
+        .sidebar-logo:hover .sidebar-logo-icon { transform: rotate(15deg) scale(1.1); }
+        .sidebar-logo-text { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(to right, #38bdf8, #818cf8); -webkit-background-clip: text; color: transparent; }
+        .nav-item { padding: .8rem 1rem; border-radius: 10px; color: #94a3b8; text-decoration: none; display: flex; align-items: center; gap: .7rem; margin-bottom: .4rem; transition: all .3s cubic-bezier(0.4, 0, 0.2, 1); font-size: .9rem; border: 1px solid transparent; overflow: hidden; position: relative; }
+        .nav-item:hover { background: rgba(56,189,248,.05); color: #f8fafc; transform: translateX(4px); }
+        .nav-item.active { background: rgba(56,189,248,.1); color: #fff; border: 1px solid rgba(56,189,248,.2); box-shadow: 0 4px 20px rgba(56,189,248,.1); }
+        .nav-item.active::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #38bdf8; border-radius: 4px 0 0 4px; }
+        .nav-item i { font-size: 1.1rem; transition: transform 0.3s ease; }
+        .nav-item:hover i { transform: scale(1.1); color: #38bdf8; }
+        .nav-item.active i { color: #38bdf8; }
+        .main{flex:1;padding:2rem 2.5rem;overflow-y:auto;animation:fadeInMain .6s ease}
+
+        .card{background:var(--ent-card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.12);border:1px solid var(--ent-border);padding:1.5rem;margin-bottom:1.5rem;transition:all .3s ease;position:relative;overflow:hidden}
+        .card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent)}
+        .card:hover{border-color:var(--ent-border-hover);box-shadow:0 8px 32px rgba(0,0,0,.2)}
+
+        .wizard-container{background:var(--ent-card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.15);border:1px solid var(--ent-border);overflow:hidden}
+        .wizard-header{background:rgba(17,21,32,.9);padding:1.5rem 2rem;border-bottom:1px solid var(--ent-border);display:flex;justify-content:space-between;align-items:center}
+        .wizard-tabs{display:flex;border-bottom:1px solid var(--ent-border);background:rgba(17,21,32,.6);overflow-x:auto}
+        .wiz-tab{padding:1rem 1.5rem;font-weight:600;color:var(--ent-muted);cursor:pointer;border-bottom:2px solid transparent;font-size:.88rem;white-space:nowrap;transition:all .25s ease}
+        .wiz-tab:hover{color:var(--ent-text-bright);background:rgba(59,130,246,.04)}
+        .wiz-tab.active{color:var(--ent-blue);border-bottom-color:var(--ent-blue);background:rgba(59,130,246,.06)}
+        .wiz-content{padding:2rem;display:none}
+        .wiz-content.active{display:block;animation:fadeInUp .4s ease}
+
+        .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem}
+        .form-group{display:flex;flex-direction:column;gap:.4rem}
+        .form-group.full{grid-column:span 3}
+        .form-group.half{grid-column:span 2}
+        label{font-size:.82rem;font-weight:600;color:var(--ent-muted);letter-spacing:.01em}
+        input,select,textarea{padding:.65rem .8rem;border:1px solid rgba(255,255,255,.08);border-radius:8px;font-family:inherit;font-size:.9rem;color:var(--ent-text-bright);background:rgba(255,255,255,.04);transition:all .25s ease}
+        input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(59,130,246,.4);box-shadow:0 0 0 3px rgba(59,130,246,.1);background:rgba(255,255,255,.06)}
+        input::placeholder,textarea::placeholder{color:var(--ent-muted);opacity:.6}
+        select option{background:#141825;color:var(--ent-text-bright)}
+        .req{color:var(--ent-red);margin-left:2px}
+
+        .wizard-footer{padding:1.5rem 2rem;border-top:1px solid var(--ent-border);display:flex;justify-content:space-between;background:rgba(17,21,32,.6)}
+        .btn{padding:.6rem 1.2rem;border-radius:8px;font-weight:600;cursor:pointer;border:1px solid transparent;display:flex;align-items:center;gap:.5rem;font-size:.88rem;transition:all .25s ease;font-family:inherit}
+        .btn-outline{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);color:var(--ent-text)}
+        .btn-outline:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:var(--ent-text-bright)}
+        .btn-primary{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border-color:rgba(59,130,246,.3)}
+        .btn-primary:hover{background:linear-gradient(135deg,#60a5fa,#3b82f6);box-shadow:0 0 20px rgba(59,130,246,.35)}
+        .btn-success{background:rgba(52,211,153,.12);color:var(--ent-green);border-color:rgba(52,211,153,.2)}
+        .btn-success:hover{background:rgba(52,211,153,.2);box-shadow:0 0 16px rgba(52,211,153,.25)}
+
+        .sede-selector{display:flex;gap:.5rem}
+        .sede-pill{padding:.4rem 1rem;border:1px solid rgba(255,255,255,.08);border-radius:20px;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--ent-muted);background:rgba(255,255,255,.03);transition:all .25s ease}
+        .sede-pill:hover{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.2);color:var(--ent-text-bright)}
+        .sede-pill.active{background:rgba(59,130,246,.15);border-color:rgba(59,130,246,.35);color:#60a5fa;box-shadow:0 0 12px rgba(59,130,246,.12)}
+
+        #toast{visibility:hidden;min-width:250px;background-color:rgba(17,21,32,.95);color:#fff;text-align:center;border-radius:10px;padding:1rem 1.2rem;position:fixed;z-index:1000;right:30px;bottom:30px;font-size:.88rem;box-shadow:0 10px 30px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);opacity:0;transition:opacity .3s,bottom .3s;display:flex;align-items:center;gap:.5rem;backdrop-filter:blur(8px)}
+        #toast.show{visibility:visible;opacity:1;bottom:50px}
+        #toast.success{background-color:rgba(22,101,52,.9);border-color:rgba(52,211,153,.2)}
+        #toast.error{background-color:rgba(153,27,27,.9);border-color:rgba(248,113,113,.2)}
+        #toast.warning{background-color:rgba(133,77,14,.9);border-color:rgba(251,191,36,.2)}
+
+        /* Inline style overrides for dark theme */
+        h1{color:var(--ent-text-bright) !important;font-weight:800;background:var(--header-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        h3{color:var(--ent-text-bright) !important}
+        [style*="color: #64748b"],[style*="color:#64748b"]{color:var(--ent-muted) !important}
+        [style*="color: #0f172a"],[style*="color:#0f172a"]{color:var(--ent-text-bright) !important}
+        [style*="color: #475569"],[style*="color:#475569"]{color:var(--ent-muted) !important}
+        [style*="background: white"],[style*="background:white"],[style*="background: #fff"]{background:var(--ent-card) !important;border-color:var(--ent-border) !important}
+        [style*="background: #f8fafc"],[style*="background:#f8fafc"],[style*="background: #f1f5f9"],[style*="background:#f1f5f9"]{background:rgba(17,21,32,.6) !important}
+        [style*="border: 1px solid #e2e8f0"],[style*="border:1px solid #e2e8f0"]{border-color:var(--ent-border) !important}
+        [style*="border-bottom: 1px solid #e2e8f0"]{border-bottom-color:var(--ent-border) !important}
+        [style*="background: #f0fdf4"]{background:rgba(52,211,153,.06) !important;border-color:rgba(52,211,153,.15) !important}
+        [style*="color:#166534"]{color:var(--ent-green) !important}
+        [style*="color: #166534"]{color:var(--ent-green) !important}
+        [style*="color:#2563eb"]{color:#60a5fa !important}
+        [style*="color:#ef4444"]{color:var(--ent-red) !important}
+        [style*="color:#b45309"]{color:var(--ent-yellow) !important}
+        [style*="background:#f5f3ff"]{background:rgba(167,139,250,.08) !important;border-color:rgba(167,139,250,.2) !important;color:#a78bfa !important}
+        [style*="color:#7c3aed"]{color:#a78bfa !important}
+        [style*="box-shadow: 0 1px 3px rgba(0,0,0,0.05)"]{box-shadow:0 4px 16px rgba(0,0,0,.15) !important}
+        [style*="box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05)"]{box-shadow:0 4px 20px rgba(0,0,0,.15) !important}
+
+        /* Summary tab grid overrides */
+        [style*="background: white; padding: 1.5rem; border-radius: 8px; box-shadow"]{background:var(--ent-card-solid) !important;border:1px solid var(--ent-border);box-shadow:0 4px 16px rgba(0,0,0,.15) !important}
+
+        @keyframes fadeInMain{from{opacity:0}to{opacity:1}}
+        @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-logo">
+          <div class="sidebar-logo-icon"><i class="ph-bold ph-pulse"></i></div>
+          <div class="sidebar-logo-text">NexusHealth</div>
+        </div>
+        <a href="/" class="nav-item"><i class="ph ph-squares-four"></i> Dashboard</a>
+<a href="/firh" class="nav-item"><i class="ph ph-users-three"></i> Registro de Pacientes</a>
+<a href="/consulta-hc" class="nav-item"><i class="ph ph-magnifying-glass"></i> Consulta de HC</a>
+    </div>
+    
+    <div class="main" style="display: flex; flex-direction: column; align-items: center;">
+      <div style="width: 100%; max-width: 1400px;">
+        
+        <!-- Selector Global Sede Activa -->
+        <div class="card" style="padding: 1rem 1.5rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; border-radius: 12px;">
+            <div style="display:flex; align-items:center; gap: 0.8rem; color: var(--ent-text-bright); font-weight: 600;">
+                <i class="ph ph-map-pin" style="font-size: 1.4rem; color: var(--ent-blue);"></i>
+                Nodos activos:
+            </div>
+            <div class="sede-selector" id="globalSedeSelector" style="display:flex; gap: 0.5rem;">
+                <div class="sede-pill active" data-sede="Sincelejo">Sincelejo</div>
+                <div class="sede-pill" data-sede="Bogotá">Bogotá</div>
+                <div class="sede-pill" data-sede="Medellín">Medellín</div>
+            </div>
+        </div>
+
+        <h1 style="margin-bottom: 0.5rem">Registro de Paciente</h1>
+        <p style="color: var(--ent-muted); margin-bottom: 2.5rem; font-size: 1.05rem;">Complete los 57 campos del perfil clínico para la red distribuida.</p>
+        
+        <!-- Paso 1: Búsqueda -->
+        <div id="searchPanel" class="card" style="margin-bottom: 2.5rem; padding: 2rem; border-radius: 12px; border-left: 4px solid var(--ent-blue);">
+            <div style="margin-bottom: 1.5rem;">
+                <h3 style="margin-top:0; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-right: 0.5rem;">Paso 1</span> Búsqueda Inicial
+                </h3>
+                <p style="color: var(--ent-muted); margin: 0; font-size: 0.95rem;">Verifique si el paciente ya existe en la red antes de ingresar los 57 campos.</p>
+            </div>
+            <div class="form-grid" style="display: flex; gap: 1rem; align-items: flex-end;">
+                <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                    <label style="color: var(--ent-text-bright); font-weight: 600;">Tipo Documento</label>
+                    <select id="searchTipoDoc" style="width: 100%;"><option value="CC">CC</option><option value="TI">T. Identidad</option><option value="RC">Reg. Civil</option><option value="CE">C. Extranjería</option><option value="PA">Pasaporte</option><option value="PPT">Permiso P.T.</option></select>
+                </div>
+                <div class="form-group" style="flex: 2; margin-bottom: 0;">
+                    <label style="color: var(--ent-text-bright); font-weight: 600;">Número Documento</label>
+                    <input type="text" id="searchDoc" placeholder="Ej. 123456789" style="width: 100%;">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <button class="btn btn-primary" onclick="searchPatientInit()" style="height: 42px; padding: 0 1.5rem;"><i class="ph ph-magnifying-glass"></i> Buscar Paciente</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Formulario (Se mostrará tras buscar) -->
+        <div class="wizard-container" id="wizardContainer" style="display:none; background: transparent; padding: 0; box-shadow: none;">
+            <div class="wizard-header card" style="margin-bottom: 1.5rem;">
+                <div>
+                    <h3 style="margin:0; display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-right: 0.5rem;">Paso 2</span> Información Clínica General
+                    </h3>
+                    <div style="font-size: 0.85rem; color: var(--ent-muted); margin-top: 0.5rem;">Sede de destino: <strong id="lblSedeDestino" style="color: var(--ent-text-bright);">Sincelejo</strong></div>
+                </div>
+                <div style="text-align:right">
+                    <span style="font-size:0.85rem;color:var(--ent-muted)">ID Generado</span>
+                    <h3 style="margin:0;color:var(--ent-blue)" id="previewId">Pendiente...</h3>
+                </div>
+            </div>
+            
+            <!-- Ocultamos los tabs originales -->
+            <div class="wizard-tabs" style="display: none !important;">
+                <div class="wiz-tab active" onclick="showTab(1)">Identificación</div>
+                <div class="wiz-tab" onclick="showTab(2)">Atención</div>
+                <div class="wiz-tab" onclick="showTab(3)">Tecnologías</div>
+                <div class="wiz-tab" onclick="showTab(4)">Diagnósticos</div>
+                <div class="wiz-tab" onclick="showTab(5)">Egreso</div>
+                <div class="wiz-tab" onclick="showTab(6)">Resumen</div>
+            </div>
+            
+            <!-- Contenido apilado en detalles colapsables -->
+            
+            <!-- A. Identificación -->
+            <details open class="card wiz-content active" id="tab-1" style="display: block !important; margin-bottom: 1.5rem; padding: 0; overflow: hidden;">
+                <summary style="padding: 1.2rem 1.5rem; background: rgba(255,255,255,0.02); font-weight: 600; cursor: pointer; color: var(--ent-text-bright); border-bottom: 1px solid var(--ent-border); list-style: none; display: flex; align-items: center; justify-content: space-between;">
+                    <span><i class="ph ph-identification-badge"></i> Identificación del Paciente</span>
+                    <i class="ph ph-caret-down" style="color: var(--ent-muted);"></i>
+                </summary>
+                <div style="padding: 1.5rem;">
+                    <form id="form_tab_1">
+                    <div class="form-grid">
+                        <div class="form-group"><label>1. Tipo Documento <span class="req">*</span></label><select id="f_tipo_doc" required><option value="CC">Cédula de ciudadanía</option><option value="TI">Tarjeta de identidad</option><option value="RC">Registro civil</option><option value="CE">Cédula de extranjería</option><option value="PA">Pasaporte</option><option value="PPT">Permiso por protección temporal</option></select></div>
+                        <div class="form-group"><label>2. Número Documento <span class="req">*</span></label><input type="text" id="f_num_doc" required></div>
+                        <div class="form-group"><label>3. País Nacionalidad <span class="req">*</span></label><select id="f_nacionalidad" required><option value="CO">Colombia</option><option value="VE">Venezuela</option></select></div>
+                        <div class="form-group full"><label>4. Nombre Completo <span class="req">*</span></label><input type="text" id="f_nombre_completo" required></div>
+                        <div class="form-group"><label>5. Fecha Nacimiento <span class="req">*</span></label><input type="date" id="f_fecha_nac" required></div>
+                        <div class="form-group"><label>6. Edad <span class="req">*</span></label><input type="number" id="f_edad" required></div>
+                        <div class="form-group"><label>7. Unidad Edad <span class="req">*</span></label><select id="f_unidad_edad" required><option value="1">Años</option><option value="2">Meses</option><option value="3">Días</option></select></div>
+                        <div class="form-group"><label>8. Sexo <span class="req">*</span></label><select id="f_sexo" required><option value="M">Masculino</option><option value="F">Femenino</option><option value="O">Otro</option><option value="U">No especificado</option></select></div>
+                        <div class="form-group"><label>9. Género</label><select id="f_genero"><option value="Masculino">Masculino</option><option value="Femenino">Femenino</option><option value="Otro">Otro</option></select></div>
+                        <div class="form-group"><label>10. Ocupación</label><input type="text" id="f_ocupacion"></div>
+                        <div class="form-group"><label>11. Voluntad Anticipada</label><select id="f_voluntad"><option value="false">No</option><option value="true">Sí</option></select></div>
+                        <div class="form-group"><label>12. Discapacidad</label><select id="f_disc"><option value="Ninguna">Ninguna</option><option value="Física">Física</option><option value="Mental">Mental</option><option value="Sensorial">Sensorial</option><option value="Múltiple">Múltiple</option></select></div>
+                        <div class="form-group"><label>13. País Residencia <span class="req">*</span></label><select id="f_pais" required><option value="CO">Colombia</option></select></div>
+                        <div class="form-group"><label>14. Municipio Residencia <span class="req">*</span></label><input type="text" id="f_mun" required></div>
+                        <div class="form-group"><label>15. Etnia</label><select id="f_etnia"><option value="Otro">Otro</option><option value="Indígena">Indígena</option><option value="ROM">ROM</option><option value="Raizal">Raizal</option><option value="Palenquero">Palenquero</option><option value="Negro">Negro</option></select></div>
+                    </div>
+                    </form>
+                </div>
+            </details>
+            
+            <!-- B. Atención -->
+            <details class="card wiz-content active" id="tab-2" style="display: block !important; margin-bottom: 1.5rem; padding: 0; overflow: hidden;">
+                <summary style="padding: 1.2rem 1.5rem; background: rgba(255,255,255,0.02); font-weight: 600; cursor: pointer; color: var(--ent-text-bright); border-bottom: 1px solid var(--ent-border); list-style: none; display: flex; align-items: center; justify-content: space-between;">
+                    <span><i class="ph ph-stethoscope"></i> Datos de Atención</span>
+                    <i class="ph ph-caret-down" style="color: var(--ent-muted);"></i>
+                </summary>
+                <div style="padding: 1.5rem;">
+                    <form id="form_tab_2">
+                    <div class="form-grid">
+                        <div class="form-group full"><label>Sede Atención Actual</label><input type="text" id="f_sede_atencion" readonly style="background: rgba(255,255,255,0.05); font-weight: bold; color: var(--ent-text-bright);"></div>
+                        <div class="form-group"><label>16. Entidad de Salud <span class="req">*</span></label><select id="f_eps" required><option value="Nueva EPS">Nueva EPS</option><option value="Sanitas">Sanitas</option><option value="Sura">Sura</option><option value="Coosalud">Coosalud</option><option value="Mutual Ser">Mutual Ser</option><option value="Salud Total">Salud Total</option><option value="Compensar">Compensar</option><option value="Famisanar">Famisanar</option><option value="Otra">Otra</option></select></div>
+                        <div class="form-group"><label>17. Fecha y hora ingreso <span class="req">*</span></label><input type="datetime-local" id="f_fecha_ingreso" required></div>
+                        <div class="form-group"><label>18. Modalidad servicio <span class="req">*</span></label><select id="f_modalidad" required><option value="01">Intramural</option><option value="02">Extramural</option><option value="03">Telemedicina</option></select></div>
+                        <div class="form-group"><label>19. Entorno atención <span class="req">*</span></label><select id="f_entorno" required><option value="01">Urgencias</option><option value="02">Consulta Externa</option><option value="03">Hospitalización</option></select></div>
+                        <div class="form-group"><label>20. Vía de ingreso <span class="req">*</span></label><select id="f_via" required><option value="01">Espontánea</option><option value="02">Remitido</option><option value="03">Contraremitido</option></select></div>
+                        <div class="form-group half"><label>21. Causa de la atención <span class="req">*</span></label><select id="f_motivo" required><option value="Dolor abdominal">Dolor abdominal</option><option value="Fiebre">Fiebre</option><option value="Cefalea">Cefalea</option><option value="Tos">Tos</option><option value="Dolor torácico">Dolor torácico</option><option value="Mareo">Mareo</option><option value="Control médico">Control médico</option><option value="Revisión de exámenes">Revisión de exámenes</option><option value="Seguimiento de enfermedad crónica">Seguimiento de enfermedad crónica</option><option value="Otro">Otro</option></select></div>
+                        <div class="form-group"><label>22. Fecha y hora triage</label><input type="datetime-local" id="f_fecha_triage"></div>
+                        <div class="form-group"><label>23. Clasificación triage</label><select id="f_triage"><option value="N/A">N/A</option><option value="I">I (Inmediato)</option><option value="II">II (Emergencia)</option><option value="III">III (Urgente)</option><option value="IV">IV (Menos Urgente)</option><option value="V">V (No Urgente)</option></select></div>
+                        <div class="form-group"><label>24. Comunidad étnica</label><input type="text" id="f_com_etnica"></div>
+                    </div>
+                    </form>
+                </div>
+            </details>
+
+            <!-- C. Tecnologías -->
+            <details class="card wiz-content active" id="tab-3" style="display: block !important; margin-bottom: 1.5rem; padding: 0; overflow: hidden;">
+                <summary style="padding: 1.2rem 1.5rem; background: rgba(255,255,255,0.02); font-weight: 600; cursor: pointer; color: var(--ent-text-bright); border-bottom: 1px solid var(--ent-border); list-style: none; display: flex; align-items: center; justify-content: space-between;">
+                    <span><i class="ph ph-pill"></i> Tecnologías y Medicamentos</span>
+                    <i class="ph ph-caret-down" style="color: var(--ent-muted);"></i>
+                </summary>
+                <div style="padding: 1.5rem;">
+                    <form id="form_tab_3">
+                    <div class="form-grid">
+                        <div class="form-group half"><label>25. Descripción medicamento</label><select id="f_med_desc"><option value="">Seleccione</option><option value="Acetaminofén 500 mg">Acetaminofén 500 mg</option><option value="Ibuprofeno 400 mg">Ibuprofeno 400 mg</option><option value="Naproxeno 250 mg">Naproxeno 250 mg</option><option value="Amoxicilina 500 mg">Amoxicilina 500 mg</option><option value="Loratadina 10 mg">Loratadina 10 mg</option><option value="Omeprazol 20 mg">Omeprazol 20 mg</option><option value="Losartán 50 mg">Losartán 50 mg</option><option value="Metformina 850 mg">Metformina 850 mg</option><option value="Ninguno">Ninguno</option><option value="Otro">Otro</option></select></div>
+                        <div class="form-group"><label>26. Dosis</label><input type="text" id="f_med_dosis"></div>
+                        <div class="form-group"><label>27. Vía administración</label><select id="f_med_via"><option value="">Seleccione</option><option value="Oral">Oral</option><option value="Intramuscular">Intramuscular</option><option value="Intravenosa">Intravenosa</option><option value="Tópica">Tópica</option><option value="Inhalada">Inhalada</option><option value="Subcutánea">Subcutánea</option><option value="No aplica">No aplica</option></select></div>
+                        <div class="form-group"><label>28. Frecuencia</label><select id="f_med_frecuencia"><option value="">Seleccione</option><option value="Cada 6 horas">Cada 6 horas</option><option value="Cada 8 horas">Cada 8 horas</option><option value="Cada 12 horas">Cada 12 horas</option><option value="Cada 24 horas">Cada 24 horas</option><option value="Dosis única">Dosis única</option><option value="Según necesidad">Según necesidad</option><option value="No aplica">No aplica</option></select></div>
+                        <div class="form-group"><label>29. Días tratamiento</label><select id="f_med_dias"><option value="">Seleccione</option><option value="1 día">1 día</option><option value="3 días">3 días</option><option value="5 días">5 días</option><option value="7 días">7 días</option><option value="10 días">10 días</option><option value="15 días">15 días</option><option value="30 días">30 días</option><option value="No aplica">No aplica</option></select></div>
+                        <div class="form-group"><label>30. Unidades aplicadas</label><input type="number" id="f_med_unidades"></div>
+                        <div class="form-group"><label>31. Id. Personal Salud</label><input type="text" id="f_med_personal"></div>
+                        <div class="form-group"><label>32. Finalidad tecnología</label><select id="f_med_finalidad"><option value="">Seleccione</option><option value="01">Terapéutica</option><option value="02">Diagnóstica</option><option value="03">Paliativa</option></select></div>
+                        <div class="form-group"><label>33. Tipo diag. ingreso</label><select id="f_med_tipo_diag"><option value="">Seleccione</option><option value="01">Principal</option><option value="02">Relacionado</option></select></div>
+                        <div class="form-group"><label>34. Diagnóstico ingreso</label><input type="text" id="f_med_diag_ingreso" placeholder="CIE-10"></div>
+                        <div class="form-group"><label>35. Tipo diag. egreso</label><select id="f_med_tipo_diag_egreso"><option value="">Seleccione</option><option value="01">Principal</option><option value="02">Relacionado</option></select></div>
+                    </div>
+                    </form>
+                </div>
+            </details>
+
+            <!-- D. Diagnósticos -->
+            <details class="card wiz-content active" id="tab-4" style="display: block !important; margin-bottom: 1.5rem; padding: 0; overflow: hidden;">
+                <summary style="padding: 1.2rem 1.5rem; background: rgba(255,255,255,0.02); font-weight: 600; cursor: pointer; color: var(--ent-text-bright); border-bottom: 1px solid var(--ent-border); list-style: none; display: flex; align-items: center; justify-content: space-between;">
+                    <span><i class="ph ph-virus"></i> Diagnósticos</span>
+                    <i class="ph ph-caret-down" style="color: var(--ent-muted);"></i>
+                </summary>
+                <div style="padding: 1.5rem;">
+                    <form id="form_tab_4">
+                    <div class="form-grid">
+                        <div class="form-group half"><label>36. Diagnóstico egreso <span class="req">*</span></label><select id="f_diag_egreso" required><option value="">Seleccione</option><option value="J00 - Rinofaringitis aguda">J00 - Rinofaringitis aguda</option><option value="J06.9 - Infección aguda de vías respiratorias superiores">J06.9 - Infección aguda de vías respiratorias superiores</option><option value="R50.9 - Fiebre no especificada">R50.9 - Fiebre no especificada</option><option value="R51 - Cefalea">R51 - Cefalea</option><option value="R10.4 - Dolor abdominal">R10.4 - Dolor abdominal</option><option value="I10 - Hipertensión esencial">I10 - Hipertensión esencial</option><option value="E11 - Diabetes mellitus tipo 2">E11 - Diabetes mellitus tipo 2</option><option value="K29.7 - Gastritis">K29.7 - Gastritis</option><option value="M54.5 - Dolor lumbar">M54.5 - Dolor lumbar</option><option value="Z00.0 - Examen médico general">Z00.0 - Examen médico general</option><option value="Otro">Otro</option></select></div>
+                        <div class="form-group half"><label>37. Diagnóstico rel. 1</label><select id="f_diag_r1"><option value="Ninguno">Ninguno</option><option value="I10 - Hipertensión esencial">I10 - Hipertensión esencial</option><option value="E11 - Diabetes mellitus tipo 2">E11 - Diabetes mellitus tipo 2</option><option value="E66 - Obesidad">E66 - Obesidad</option><option value="J45 - Asma">J45 - Asma</option><option value="N39.0 - Infección urinaria">N39.0 - Infección urinaria</option><option value="Otro">Otro</option></select></div>
+                        <div class="form-group half"><label>38. Diagnóstico rel. 2</label><select id="f_diag_r2"><option value="Ninguno">Ninguno</option><option value="I10 - Hipertensión esencial">I10 - Hipertensión esencial</option><option value="E11 - Diabetes mellitus tipo 2">E11 - Diabetes mellitus tipo 2</option><option value="E66 - Obesidad">E66 - Obesidad</option><option value="J45 - Asma">J45 - Asma</option><option value="N39.0 - Infección urinaria">N39.0 - Infección urinaria</option><option value="Otro">Otro</option></select></div>
+                        <div class="form-group half"><label>39. Diagnóstico rel. 3</label><select id="f_diag_r3"><option value="Ninguno">Ninguno</option><option value="I10 - Hipertensión esencial">I10 - Hipertensión esencial</option><option value="E11 - Diabetes mellitus tipo 2">E11 - Diabetes mellitus tipo 2</option><option value="E66 - Obesidad">E66 - Obesidad</option><option value="J45 - Asma">J45 - Asma</option><option value="N39.0 - Infección urinaria">N39.0 - Infección urinaria</option><option value="Otro">Otro</option></select></div>
+                    </div>
+                    </form>
+                </div>
+            </details>
+
+            <!-- E. Egreso -->
+            <details class="card wiz-content active" id="tab-5" style="display: block !important; margin-bottom: 1.5rem; padding: 0; overflow: hidden;">
+                <summary style="padding: 1.2rem 1.5rem; background: rgba(255,255,255,0.02); font-weight: 600; cursor: pointer; color: var(--ent-text-bright); border-bottom: 1px solid var(--ent-border); list-style: none; display: flex; align-items: center; justify-content: space-between;">
+                    <span><i class="ph ph-sign-out"></i> Datos de Egreso</span>
+                    <i class="ph ph-caret-down" style="color: var(--ent-muted);"></i>
+                </summary>
+                <div style="padding: 1.5rem;">
+                    <form id="form_tab_5">
+                    <div class="form-grid">
+                        <div class="form-group"><label>40. Fecha y hora salida <span class="req">*</span></label><input type="datetime-local" id="f_fecha_salida" required></div>
+                        <div class="form-group"><label>41. Condición salida <span class="req">*</span></label><select id="f_cond_salida" required><option value="01">Vivo</option><option value="02">Muerto</option></select></div>
+                        <div class="form-group"><label>42. Diagnóstico muerte</label><input type="text" id="f_diag_muerte" placeholder="CIE-10"></div>
+                        <div class="form-group"><label>43. Código prestador <span class="req">*</span></label><input type="text" id="f_cod_prestador" required></div>
+                        <div class="form-group"><label>44. Tipo incapacidad</label><select id="f_incap_tipo"><option value="">Ninguna</option><option value="01">Temporal</option><option value="02">Permanente</option></select></div>
+                        <div class="form-group"><label>45. Días incapacidad</label><input type="number" id="f_incap_dias"></div>
+                        <div class="form-group"><label>46. Días licencia maternidad</label><input type="number" id="f_lic_mat"></div>
+                        <div class="form-group half"><label>47. Alergias</label><select id="f_alergias"><option value="Niega alergias">Niega alergias</option><option value="Penicilina">Penicilina</option><option value="AINES">AINES</option><option value="Dipirona">Dipirona</option><option value="Sulfas">Sulfas</option><option value="Alimentos">Alimentos</option><option value="Otra">Otra</option></select></div>
+                        <div class="form-group half"><label>48. Antecedentes familiares</label><select id="f_ant_fam"><option value="Niega antecedentes familiares">Niega antecedentes familiares</option><option value="Hipertensión">Hipertensión</option><option value="Diabetes">Diabetes</option><option value="Cáncer">Cáncer</option><option value="Enfermedad cardiovascular">Enfermedad cardiovascular</option><option value="Enfermedad mental">Enfermedad mental</option><option value="Otro">Otro</option></select></div>
+                        <div class="form-group half"><label>49. Riesgos ocupacionales</label><input type="text" id="f_riesgos"></div>
+                        <div class="form-group"><label>50. Responsable egreso <span class="req">*</span></label><input type="text" id="f_resp_egreso" required></div>
+                        
+                        <div class="form-group"><label>51. Zona residencia <span class="req">*</span></label><select id="f_zona" required><option value="01">Urbana</option><option value="02">Rural</option></select></div>
+                        <div class="form-group half"><label>52. Dirección residencia <span class="req">*</span></label><input type="text" id="f_dir" required></div>
+                        <div class="form-group"><label>53. Teléfono</label><input type="text" id="f_tel"></div>
+                        <div class="form-group"><label>54. Correo electrónico</label><input type="email" id="f_correo"></div>
+                        <div class="form-group"><label>55. Nombre responsable</label><input type="text" id="f_acu_nombre"></div>
+                        <div class="form-group"><label>56. Parentesco responsable</label><select id="f_acu_parentesco"><option value="">Seleccione</option><option value="Madre">Madre</option><option value="Padre">Padre</option><option value="Cónyuge">Cónyuge</option><option value="Otro">Otro</option></select></div>
+                        <div class="form-group"><label>57. Teléfono responsable</label><input type="text" id="f_acu_tel"></div>
+                    </div>
+                    </form>
+                </div>
+            </details>
+
+            <!-- F. Resumen -->
+            <details class="card wiz-content active" id="tab-6" style="display: none !important;">
+                 <summary></summary>
+                 <!-- We hide the visual summary section because it doesn't fit the scrolling form,
+                      but keep the ID for the JS to not break. -->
+            </details>
+            
+            <div class="wizard-footer card" style="display: flex; justify-content: flex-end; padding: 1.5rem; background: rgba(17,21,32,0.8); backdrop-filter: blur(12px); position: sticky; bottom: 20px; z-index: 100; border-top: 1px solid var(--ent-border); border-radius: 12px; box-shadow: 0 -4px 20px rgba(0,0,0,0.5);">
+                <div style="display:none !important;">
+                    <button class="btn btn-outline" id="btnPrev" onclick="navTab(-1)"><i class="ph ph-arrow-left"></i> Anterior</button>
+                </div>
+                <div style="display:flex; gap: 1rem; width: 100%; justify-content: space-between; align-items: center;">
+                    <button class="btn btn-outline" onclick="generarDatosPrueba()" style="color: #a78bfa; border-color: rgba(167,139,250,0.3); background: rgba(167,139,250,0.1);" title="Llena el formulario con un caso clínico de prueba"><i class="ph ph-flask"></i> Llenar Datos de Prueba</button>
+                    <div style="display:flex; gap: 1rem;">
+                        <button class="btn btn-outline" id="btnSaveLocal" onclick="saveData('local')" style="padding: 0.6rem 1.5rem;"><i class="ph ph-hard-drive"></i> Guardar Localmente</button>
+                        <button class="btn btn-primary" id="btnNext" onclick="navTab(1)" style="display:none !important;">Siguiente <i class="ph ph-arrow-right"></i></button>
+                        <button class="btn btn-success" id="btnSaveCloud" onclick="saveData('cloud')" style="display:inline-flex !important; padding: 0.6rem 1.5rem;"><i class="ph ph-cloud-arrow-up"></i> Guardar y Sincronizar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+      </div> <!-- Ends max-width container -->
+    </div>
+    
+    <div id="toast"></div>
+
+    <script src="/static/js/ui-feedback.js"></script>
+    <script src="/static/js/hybrid-simulation.js"></script>
+    <script src="/static/js/hybrid-status.js"></script>
+    <script>
+        let currentTab = 1;
+        const totalTabs = 6;
+        let activeSede = sessionStorage.getItem('activeSede') || 'Sincelejo';
+
+        // ── Generador de datos de prueba ─────────────────────────────────
+        const CASOS_PRUEBA = [
+            { nombre: "Carlos Andrés Martínez Pérez", doc: "10" + Math.floor(Math.random()*9000000+1000000), fnac: "1985-03-12", sexo: "M", eps: "Nueva EPS", mun: "Sincelejo", motivo: "Tos", triage: "III", diag: "J06.9 - Infección aguda de vías respiratorias superiores", med: "Amoxicilina 500 mg", caso: "Infección respiratoria aguda" },
+            { nombre: "María Fernanda López Ruiz", doc: "10" + Math.floor(Math.random()*9000000+1000000), fnac: "1992-07-25", sexo: "F", eps: "Coosalud", mun: "Bogotá", motivo: "Dolor abdominal", triage: "II", diag: "R10.4 - Dolor abdominal", med: "Omeprazol 20 mg", caso: "Dolor abdominal" },
+            { nombre: "José Luis Hernández García", doc: "10" + Math.floor(Math.random()*9000000+1000000), fnac: "1960-11-08", sexo: "M", eps: "Sura", mun: "Medellín", motivo: "Control médico", triage: "V", diag: "I10 - Hipertensión esencial", med: "Losartán 50 mg", caso: "Control hipertensión" },
+            { nombre: "Ana Lucía Rodríguez Castro", doc: "10" + Math.floor(Math.random()*9000000+1000000), fnac: "1998-02-14", sexo: "F", eps: "Sanitas", mun: "Bogotá", motivo: "Cefalea", triage: "III", diag: "R51 - Cefalea", med: "Ibuprofeno 400 mg", caso: "Cefalea" },
+            { nombre: "Pedro Alonso Vargas Torres", doc: "10" + Math.floor(Math.random()*9000000+1000000), fnac: "1975-09-30", sexo: "M", eps: "Mutual Ser", mun: "Sincelejo", motivo: "Dolor abdominal", triage: "III", diag: "K29.7 - Gastritis", med: "Omeprazol 20 mg", caso: "Gastritis" }
+        ];
+
+        function generarDatosPrueba() {
+            const caso = CASOS_PRUEBA[Math.floor(Math.random() * CASOS_PRUEBA.length)];
+            const parts = caso.nombre.split(' ');
+            
+            const setVal = (id, val) => { const el = document.getElementById(id); if(el) el.value = val; };
+            
+            const now = new Date();
+            const nowIso = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            const later = new Date(now.getTime() + 2*60*60*1000);
+            const laterIso = new Date(later.getTime() - later.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            
+            // SECCIÓN A - Identificación
+            setVal('f_tipo_doc', 'CC');
+            setVal('f_num_doc', caso.doc);
+            setVal('f_nacionalidad', 'CO');
+            setVal('f_nombre_completo', caso.nombre);
+            setVal('f_fecha_nac', caso.fnac);
+            const nac = new Date(caso.fnac);
+            setVal('f_edad', now.getFullYear() - nac.getFullYear());
+            setVal('f_unidad_edad', '1');
+            setVal('f_sexo', caso.sexo);
+            setVal('f_genero', caso.sexo === 'M' ? 'Masculino' : 'Femenino');
+            const ocupaciones = ["Docente", "Comerciante", "Enfermero", "Independiente", "Estudiante"];
+            setVal('f_ocupacion', ocupaciones[Math.floor(Math.random() * ocupaciones.length)]);
+            setVal('f_voluntad', 'false');
+            setVal('f_disc', 'Ninguna');
+            setVal('f_pais', 'CO');
+            setVal('f_mun', caso.mun);
+            setVal('f_etnia', 'Otro');
+
+            // SECCIÓN B - Atención
+            setVal('f_eps', caso.eps);
+            setVal('f_fecha_ingreso', nowIso);
+            setVal('f_modalidad', '01');
+            setVal('f_entorno', '01');
+            setVal('f_via', '01');
+            setVal('f_motivo', caso.motivo);
+            setVal('f_fecha_triage', nowIso);
+            setVal('f_triage', caso.triage);
+            setVal('f_com_etnica', 'Ninguna');
+
+            // SECCIÓN C - Tecnologías y Medicamentos
+            setVal('f_med_desc', caso.med);
+            setVal('f_med_dosis', '1 tableta');
+            setVal('f_med_via', 'Oral');
+            setVal('f_med_frecuencia', 'Cada 8 horas');
+            setVal('f_med_dias', '7 días');
+            setVal('f_med_unidades', Math.floor(Math.random() * 5) + 1);
+            setVal('f_med_personal', `MED-2024-${Math.floor(Math.random() * 900 + 100)}`);
+            setVal('f_med_finalidad', '01');
+            setVal('f_med_tipo_diag', '01');
+            setVal('f_med_diag_ingreso', caso.diag.split(' - ')[0]);
+            setVal('f_med_tipo_diag_egreso', '01');
+
+            // SECCIÓN D - Diagnósticos
+            setVal('f_diag_egreso', caso.diag);
+            setVal('f_diag_r1', 'Ninguno');
+            setVal('f_diag_r2', 'Ninguno');
+            setVal('f_diag_r3', 'Ninguno');
+
+            // SECCIÓN E - Egreso
+            setVal('f_fecha_salida', laterIso);
+            setVal('f_cond_salida', '01');
+            setVal('f_diag_muerte', '');
+            setVal('f_cod_prestador', `IPS-${Math.floor(Math.random() * 90000 + 10000)}`);
+            setVal('f_incap_tipo', '');
+            setVal('f_incap_dias', '0');
+            setVal('f_lic_mat', '0');
+            setVal('f_alergias', 'Niega alergias');
+            setVal('f_ant_fam', 'Niega antecedentes familiares');
+            setVal('f_riesgos', 'Ninguno');
+            
+            const responsables = ["María Eugenia Vargas", "Juan Carlos Giraldo", "Patricia Elena Gómez"];
+            const resp = responsables[Math.floor(Math.random() * responsables.length)];
+            setVal('f_resp_egreso', resp);
+            setVal('f_zona', '01');
+            setVal('f_dir', `Calle ${Math.floor(Math.random() * 100 + 1)} # ${Math.floor(Math.random() * 100 + 1)}-${Math.floor(Math.random() * 100 + 1)}`);
+            setVal('f_tel', `30${Math.floor(Math.random() * 90000000 + 10000000)}`);
+            setVal('f_correo', `paciente${Math.floor(Math.random() * 1000)}@correo.com`);
+            setVal('f_acu_nombre', resp);
+            const parentescos = ["Madre", "Padre", "Cónyuge", "Hermano"];
+            setVal('f_acu_parentesco', parentescos[Math.floor(Math.random() * parentescos.length)] || "Madre");
+            setVal('f_acu_tel', `31${Math.floor(Math.random() * 90000000 + 10000000)}`);
+            
+            document.getElementById('wizardContainer').style.display = 'block';
+            showToast(`✅ Caso clínico de prueba generado: ${caso.caso}. Los 57 campos han sido completados automáticamente.`, 'success');
+        }
+
+        function showToast(msg, type='info') {
+            const toast = document.getElementById('toast');
+            let icon = 'ph-info';
+            if(type==='success') icon = 'ph-check-circle';
+            if(type==='error') icon = 'ph-warning-circle';
+            if(type==='warning') icon = 'ph-warning';
+            
+            toast.className = `show ${type}`;
+            toast.innerHTML = `<i class="ph ${icon}" style="font-size:1.2rem"></i> ${msg}`;
+            setTimeout(() => { toast.className = toast.className.replace('show', ''); }, 4000);
+        }
+
+        function initGlobalSede() {
+            const selector = document.getElementById('globalSedeSelector');
+            function updatePills() {
+                selector.querySelectorAll('.sede-pill').forEach(p => {
+                    if (p.dataset.sede === activeSede) p.classList.add('active');
+                    else p.classList.remove('active');
+                });
+                document.getElementById('lblSedeDestino').innerText = activeSede;
+                document.getElementById('f_sede_atencion').value = activeSede;
+            }
+            updatePills();
+            selector.querySelectorAll('.sede-pill').forEach(pill => {
+                pill.addEventListener('click', (e) => {
+                    activeSede = e.target.dataset.sede;
+                    sessionStorage.setItem('activeSede', activeSede);
+                    updatePills();
+                });
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', initGlobalSede);
+
+        function showTab(n) {
+            document.querySelectorAll('.wiz-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.wiz-tab').forEach(t => t.classList.remove('active'));
+            
+            const targetDetails = document.getElementById(`tab-${n}`);
+            if (targetDetails) {
+                targetDetails.classList.add('active');
+                if (targetDetails.tagName === 'DETAILS') targetDetails.open = true;
+            }
+            document.querySelectorAll('.wiz-tab')[n-1].classList.add('active');
+            currentTab = n;
+            
+            document.getElementById('btnPrev').style.display = n === 1 ? 'none' : 'inline-flex';
+            
+            if (n === 6) {
+                document.getElementById('res_doc').innerText = document.getElementById('f_num_doc').value || 'Falta número';
+                document.getElementById('res_nombre').innerText = document.getElementById('f_nombre_completo').value || 'Falta nombre';
+                document.getElementById('res_sede').innerText = activeSede;
+                
+                // Count completed and required missing
+                let filledCount = 0;
+                let requiredMissing = 0;
+                const inputs = document.querySelectorAll('.wiz-content input, .wiz-content select, .wiz-content textarea');
+                inputs.forEach(input => {
+                    if (input.value && input.value.trim() !== '') filledCount++;
+                    if (input.required && (!input.value || input.value.trim() === '')) requiredMissing++;
+                });
+                document.getElementById('res_completados').innerText = `${filledCount} / 57`;
+                const missingEl = document.getElementById('res_faltantes');
+                missingEl.innerText = requiredMissing === 0 ? 'Ninguno' : `${requiredMissing} campos`;
+                missingEl.style.color = requiredMissing === 0 ? '#166534' : '#ef4444';
+            }
+            
+            if (n === totalTabs) {
+                document.getElementById('btnNext').style.display = 'none';
+                document.getElementById('btnSaveCloud').style.display = 'inline-flex';
+            } else {
+                document.getElementById('btnNext').style.display = 'inline-flex';
+                document.getElementById('btnSaveCloud').style.display = 'none';
+            }
+        }
+        
+        function validateTab(n) {
+            const form = document.getElementById(`form_tab_${n}`);
+            if (form && !form.checkValidity()) {
+                const detailsEl = document.getElementById(`tab-${n}`);
+                if (detailsEl && detailsEl.tagName === 'DETAILS') {
+                    detailsEl.open = true;
+                }
+                setTimeout(() => form.reportValidity(), 10);
+                return false;
+            }
+            return true;
+        }
+
+        function navTab(dir) {
+            if (dir > 0 && !validateTab(currentTab)) return;
+            if (currentTab + dir >= 1 && currentTab + dir <= totalTabs) {
+                showTab(currentTab + dir);
+            }
+        }
+        
+        async function saveData(mode) {
+            for (let i = 1; i <= 5; i++) {
+                if (!validateTab(i)) {
+                    showTab(i);
+                    return;
+                }
+            }
+            
+            const doc = document.getElementById('f_num_doc').value;
+            try {
+                const nombreParts = document.getElementById('f_nombre_completo').value.split(' ');
+                const n1 = nombreParts[0] || '';
+                const n2 = nombreParts.length > 2 ? nombreParts[1] : '';
+                const a1 = nombreParts.length > 2 ? nombreParts[2] : (nombreParts[1] || '');
+                const a2 = nombreParts.slice(3).join(' ');
+
+                const pacienteData = {
+                    documento: doc,
+                    nombres: (n1 + ' ' + n2).trim(),
+                    apellidos: (a1 + ' ' + a2).trim(),
+                    sexo: document.getElementById('f_sexo').value,
+                    fecha_nacimiento: document.getElementById('f_fecha_nac').value,
+                    sede: activeSede
+                };
+                
+                const res = await fetch('/api/v1/patient/', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(pacienteData)
+                });
+                const newPatient = await res.json();
+                
+                if (!res.ok) throw new Error(newPatient.detail || 'Error en servidor');
+                
+                const finalId = newPatient.patient_id || newPatient.id || "Desconocido";
+                const finalSede = newPatient.sede || pacienteData.sede;
+                let finalSync = newPatient.sync_status || newPatient.estado_sync || "PENDIENTE_SYNC";
+                let msjExtra = "Guardado localmente. Pendiente de sincronizar con Cloud Core.";
+                
+                if (mode === 'cloud') {
+                    try {
+                        const syncRes = await fetch('/api/v1/admin/outbox/process-pending', { method: 'POST' });
+                        const syncData = await syncRes.json();
+                        if (syncData.success) {
+                            finalSync = "SINCRONIZADO";
+                            msjExtra = "Guardado y sincronizado con Cloud Core.";
+                        } else {
+                            msjExtra = "Cloud Core no disponible. El registro quedó pendiente.";
+                        }
+                    } catch(e) {
+                        msjExtra = "Cloud Core no disponible. El registro quedó pendiente.";
+                    }
+                }
+                
+                document.getElementById('previewId').innerText = finalId;
+                
+                showToast(`¡Éxito! Paciente: ${finalId} - ${msjExtra}`, 'success');
+                
+                setTimeout(() => {
+                    window.location.href = `/paciente/${finalId}`;
+                }, 1500);
+                
+            } catch (error) {
+                showToast(`Error al registrar: ${error.message}`, 'error');
+            }
+        }
+
+        async function searchPatientInit() {
+            const doc = document.getElementById('searchDoc').value;
+            if (!doc) { showToast("Ingrese el documento a buscar.", "warning"); return; }
+            
+            try {
+                const res = await fetch(`/api/v1/patient/search/${doc}?sede=${activeSede}`);
+                const data = await res.json();
+                
+                if (data.found && data.source === 'local') {
+                    showToast(`Paciente encontrado en sede local: ${activeSede}.`, 'success');
+                    setTimeout(() => window.location.href = `/paciente/${data.patient.id}`, 1000);
+                } else if (data.found && data.source === 'blocked') {
+                    // PENDIENTE_SYNC - cannot import
+                    showInfoModal({
+                        title: '⚠️ Paciente No Disponible en la Red',
+                        message: `<strong>${data.message}</strong><br><br>
+                            <div style="background:#fef3c7;border-radius:6px;padding:0.8rem;font-size:0.85rem;color:#78350f;margin-top:0.5rem;">
+                                El paciente existe en <strong>${data.patient?.sede_origen || 'otra sede'}</strong> con estado 
+                                <span style="font-weight:700;color:#d97706;">PENDIENTE DE SINCRONIZACIÓN</span>.<br><br>
+                                Para importarlo, primero debe procesarse el Outbox desde el nodo origen en el Dashboard.
+                            </div>`,
+                        type: 'warning',
+                        buttonText: 'Entendido'
+                    });
+                } else if (data.found && data.source === 'remote') {
+                    showConfirmModal({
+                        title: 'Paciente Remoto Encontrado',
+                        message: `Paciente encontrado en otra sede / Cloud Core (${data.remote_source}). ¿Desea importar los ${data.available_fields || '57'} campos clínicos a la sede activa (${activeSede})?`,
+                        type: 'info',
+                        confirmText: `Importar a ${activeSede}`,
+                        cancelText: 'Cancelar',
+                        onConfirm: async () => {
+                            try {
+                                const importRes = await fetch('/api/v1/patient/import', {
+                                    method: 'POST',
+                                    headers: {'Content-Type': 'application/json'},
+                                    body: JSON.stringify({
+                                        documento: doc,
+                                        target_sede: activeSede,
+                                        source: data.remote_source
+                                    })
+                                });
+                                const importData = await importRes.json();
+                                if (importData.success) {
+                                    showToast(`Importación exitosa a ${activeSede}.`, 'success');
+                                    setTimeout(() => window.location.href = `/paciente/${importData.patient_id}`, 1500);
+                                } else {
+                                    showToast("Error al importar.", 'error');
+                                }
+                            } catch (e) {
+                                showToast("Error de red al importar.", 'error');
+                            }
+                        }
+                    });
+                } else {
+                    showToast("Paciente no encontrado en la red. Puede registrarlo en la sede activa.", 'info');
+                    document.getElementById('wizardContainer').style.display = 'block';
+                    document.getElementById('f_num_doc').value = doc;
+                    document.getElementById('f_tipo_doc').value = document.getElementById('searchTipoDoc').value;
+                }
+            } catch(e) {
+                showToast("Error de conexión al buscar paciente.", 'error');
+                console.error(e);
+            }
+        }
+    </script>
+</body>
+</html>
